@@ -13,9 +13,9 @@
   </div>
 </section>
 
-<section class="tacto" id="tacto" data-tinte="lino" data-tela="lino">
+<section class="tacto" id="tacto" data-tinte="lino" data-tela="lino" data-corte="rasga">
   <p class="tacto__frase" data-lee>Tu piel se entera primero. El roce de una tela pasa por el tálamo, en el centro del cerebro, y llega milésimas antes de que decidas si algo te gusta. Cosemos para ese instante.</p>
-  <h2 class="tacto__titulo" data-hila>¿Dónde quieres sentirlo?</h2>
+  <h2 class="tacto__titulo" data-hila="hilvan">¿Dónde quieres sentirlo?</h2>
   <ul class="cuerpo" data-cuerpo>
     {% for piece in pieces.iter().skip(1).take(8) %}
     <li><a href="/prendas/{{ piece.product.slug }}" data-foto="/static/img/{{ piece.product.image }}-960.webp" data-forma="{{ piece.product.shape }}"><img src="/static/img/{{ piece.product.image }}-480.webp" alt="" width="96" height="{% if piece.product.shape == "ancho" %}77{% else %}120{% endif %}" loading="lazy" decoding="async"><strong>{{ piece.product.name }}</strong> <span>{{ piece.product.kind }}, {{ piece.price_cents|usd }}</span></a></li>
@@ -23,9 +23,9 @@
   </ul>
 </section>
 
-<section class="taller" id="taller" data-tinte="nogal" data-tela="lino" data-taller>
+<section class="taller" id="taller" data-tinte="nogal" data-tela="lino" data-corte="cintas" data-taller>
   <div class="taller__escena" data-escena>
-    <h2 data-hila>De la mota a la manga</h2>
+    <h2 data-hila="urdimbre">De la mota a la manga</h2>
     <div class="taller__marcos">
       <figure data-paso><img src="/static/img/algodon-960.webp" alt="Rama de algodón abierta contra la luz" width="960" height="1433" loading="lazy" decoding="async"></figure>
       <figure data-paso><img src="/static/img/anil-hilo-960.webp" alt="Madejas de hilo recién teñidas de añil" width="960" height="1280" loading="lazy" decoding="async"></figure>
@@ -43,11 +43,11 @@
   </div>
 </section>
 
-<section class="coleccion" id="coleccion" data-tinte="lino" data-tela="lino" data-coleccion="10">
-  <header class="coleccion__cabeza">
-    <h2 data-hila>Lo que hay hoy en el perchero</h2>
-    {% if let Some(season) = season %}<p class="etiqueta" data-entra><strong>{{ season.name }}</strong> {{ season.note }} Hasta el {{ season.ends_on|dia }}.</p>{% endif %}
-    <div class="filtros" role="group" aria-label="Filtrar por tipo de prenda">
+<section class="coleccion" id="coleccion" data-tinte="lino" data-tela="lino" data-corte="tijera" data-coleccion="14">
+  <header class="coleccion__cabeza" data-tropa="cuelga">
+    <h2 data-hila="corte">Lo que hay hoy en el perchero</h2>
+    {% if let Some(season) = season %}<p class="etiqueta"><strong>{{ season.name }}</strong> {{ season.note }} Hasta el {{ season.ends_on|dia }}.</p>{% endif %}
+    <div class="filtros" data-tropa role="group" aria-label="Filtrar por tipo de prenda">
       <button type="button" data-filtro="" aria-pressed="true">Todo</button>
       {% for (key, title) in categories %}<button type="button" data-filtro="{{ key }}" aria-pressed="false">{{ title }}</button>{% endfor %}
     </div>
@@ -56,12 +56,19 @@
   <p class="coleccion__fin"><a class="boton boton--hilo" href="/coleccion" data-iman>Ver las {{ pieces.len() }} prendas</a></p>
 </section>
 
+<section class="pase pase--barra" id="camisas" data-tinte="ante" data-tela="espiga" data-corte="ojales" data-pase="barra">
+  <div class="pase__escena" data-escena>
+    <header class="pase__cabeza"><h2 data-hila="corte">Pasa las camisas una por una</h2><a class="boton boton--hilo" href="/coleccion?categoria=camisas" data-entra data-iman>Ver todas las camisas</a></header>
+    <ul class="pase__lista">{% for piece in pieces.iter() if piece.product.category == "camisas" %}{% include "partials/pase.html" %}{% endfor %}</ul>
+  </div>
+</section>
+
 {% for piece in pieces.iter().take(1) %}
-<section class="tobillo" id="tobillo" data-tinte="anilvivo" data-tela="mezclilla" data-tobillo>
+<section class="tobillo" id="tobillo" data-tinte="anilvivo" data-tela="mezclilla" data-corte="cremallera" data-tobillo>
   <div class="tobillo__escena" data-escena>
     <h2 class="tobillo__nombre" data-hila>{{ piece.product.name }}</h2>
     <div class="tobillo__aro" data-tenis role="img" aria-label="{{ piece.product.alt }}, en tres dimensiones"><noscript><img src="/static/img/tobillo-recorte.webp" alt=""></noscript></div>
-    <form class="tobillo__compra" data-elige="{{ piece.product.slug }}">
+    <form class="tobillo__compra" data-tropa="manual" data-elige="{{ piece.product.slug }}">
       <div class="tobillo__frase"><p>{{ piece.product.tagline }} {{ piece.product.description }}</p><p class="tobillo__pista">Arrástralo para darle la vuelta.</p></div>
       <fieldset class="colores"><legend>Color</legend>{% for color in piece.colors() %}<label><input type="radio" name="color" value="{{ color }}"{% if loop.first %} checked{% endif %}><span>{{ color }}</span></label>{% endfor %}</fieldset>
       <fieldset class="tallas"><legend>Talla</legend>{% for variant in piece.variants %}<label data-color="{{ variant.color }}"><input type="radio" name="variant" value="{{ variant.id }}" data-stock="{{ variant.stock }}"{% if variant.stock == 0 %} disabled{% endif %}><span>{{ variant.size }}</span></label>{% endfor %}</fieldset>
@@ -72,17 +79,31 @@
 </section>
 {% endfor %}
 
-<section class="muestrario" id="telas" data-tinte="cochinilla" data-tela="terciopelo" data-muestrario>
-  <header><h2 data-hila>Toca antes de elegir</h2><p data-entra>Son telas reales, escaneadas hilo por hilo. Escoge una y toda la página se viste con ella.</p></header>
-  <div class="muestras" role="radiogroup" aria-label="Telas">
+<section class="pase pase--calle" id="calzado" data-tinte="lino" data-tela="ante" data-corte="pisadas" data-pase="calle">
+  <div class="pase__escena" data-escena>
+    <header class="pase__cabeza"><h2 data-hila="hilvan">Un par para cada paso</h2><a class="boton boton--hilo" href="/coleccion?categoria=calzado" data-entra data-iman>Ver todo el calzado</a></header>
+    <ul class="pase__lista">{% for piece in pieces.iter().skip(1) if piece.product.category == "calzado" %}{% include "partials/pase.html" %}{% endfor %}</ul>
+  </div>
+</section>
+
+<section class="muestrario" id="telas" data-tinte="cochinilla" data-tela="terciopelo" data-corte="mancha" data-muestrario>
+  <header><h2 data-hila="urdimbre">Toca antes de elegir</h2><p data-entra>Son telas reales, escaneadas hilo por hilo. Escoge una y toda la página se viste con ella.</p></header>
+  <div class="muestras" data-tropa="muestras" role="radiogroup" aria-label="Telas">
     {% for (key, name, feel) in fabrics %}
     <label class="muestra"><input type="radio" name="tela" value="{{ key }}"{% if *key == "terciopelo" %} checked{% endif %}><span class="muestra__tira"><img src="/static/telas/{{ key }}-muestra.webp" alt="" width="400" height="400" loading="lazy" decoding="async"></span><span class="muestra__nombre">{{ name }}</span><span class="muestra__tacto">{{ feel }}</span></label>
     {% endfor %}
   </div>
 </section>
 
-<section class="servicios" id="servicios" data-tinte="nogal" data-tela="espiga">
-  <h2 data-hila>Lo que hacemos con las manos</h2>
+<section class="pase pase--piernas" id="pantalones" data-tinte="mezclilla" data-tela="mezclilla" data-corte="bastillas" data-pase="piernas">
+  <div class="pase__escena" data-escena>
+    <header class="pase__cabeza"><h2 data-hila="urdimbre">Una pierna y luego la otra</h2><a class="boton boton--hilo" href="/coleccion?categoria=pantalones" data-entra data-iman>Ver todos los pantalones</a></header>
+    <ul class="pase__lista">{% for piece in pieces.iter() if piece.product.category == "pantalones" %}{% include "partials/pase.html" %}{% endfor %}</ul>
+  </div>
+</section>
+
+<section class="servicios" id="servicios" data-tinte="nogal" data-tela="espiga" data-corte="costura">
+  <h2 data-hila="hilvan">Lo que hacemos con las manos</h2>
   <div class="paneles" data-paneles>
     {% for service in services %}
     <article class="panel-servicio"{% if loop.first %} data-abierto{% endif %}>
@@ -94,7 +115,7 @@
   </div>
 </section>
 
-<section class="puestas" id="puestas" data-tinte="anil" data-tela="saten" data-puestas>
+<section class="puestas" id="puestas" data-tinte="anil" data-tela="saten" data-corte="telon" data-puestas>
   <div class="puestas__escena" data-escena>
   <h2 data-hila>Puestas</h2>
   <div class="puestas__pista" data-pista tabindex="0" role="region" aria-label="Galería: fotos y videos de la colección puesta">
@@ -108,25 +129,25 @@
   </div>
 </section>
 
-<section class="cita" id="cita" data-tinte="lino" data-tela="lino">
-  <header><h2 data-hila>El taller, para ti</h2><p data-entra>Elige qué necesitas y cuándo. Solo hay dos probadores, así que las horas que ves son las que de verdad quedan.</p></header>
+<section class="cita" id="cita" data-tinte="lino" data-tela="lino" data-corte="flecos">
+  <header><h2 data-hila="corte">El taller, para ti</h2><p data-entra>Elige qué necesitas y cuándo. Solo hay dos probadores, así que las horas que ves son las que de verdad quedan.</p></header>
   {% include "partials/cita.html" %}
 </section>
 
 <section class="lugar" id="mapa" data-tinte="anil" data-tela="mezclilla">
-  <div class="lugar__texto"><h2 data-hila>Pasa y toca</h2><p>{{ address }}. A cinco minutos a pie del parque central, en una casa de puerta azul.</p><p>{{ shell.today }}.</p><p><a class="boton boton--hilo" href="https://www.openstreetmap.org/directions?to=11.9299%2C-85.9508" rel="noopener" target="_blank">Cómo llegar</a></p></div>
-  <div class="lugar__mapa" data-mapa data-lat="11.9299" data-lon="-85.9508" role="region" aria-label="Mapa: Tálamo Wear en Granada"></div>
+  <div class="lugar__texto" data-tropa><h2 data-hila="urdimbre">Pasa y toca</h2><p>{{ address }}. A cinco minutos a pie del parque central, en una casa de puerta azul.</p><p>{{ shell.today }}.</p><p><a class="boton boton--hilo" href="https://www.openstreetmap.org/directions?to=11.9299%2C-85.9508" rel="noopener" target="_blank">Cómo llegar</a></p></div>
+  <div class="lugar__mapa" data-entra="persiana" data-mapa data-lat="11.9299" data-lon="-85.9508" role="region" aria-label="Mapa: Tálamo Wear en Granada"></div>
 </section>
 
-<section class="voces" id="opiniones" data-tinte="nogal" data-tela="espiga">
+<section class="voces" id="opiniones" data-tinte="nogal" data-tela="espiga" data-corte="rasga">
   <h2 data-hila>Quien ya las lleva</h2>
-  {% if let Some((average, count)) = rating %}<p class="voces__nota">{{ "{:.1}"|format(average) }} de 5 en {{ count }} {% if *count == 1 %}opinión{% else %}opiniones{% endif %} de clientes.</p>{% endif %}
-  <ul class="voces__lista">{% for review in reviews %}<li><blockquote><p data-lee>{{ review.body }}</p></blockquote><p class="voces__quien">{{ review.name }}{% if !review.piece.is_empty() %}, sobre {{ review.piece }}{% endif %}. <span>{{ review.rating }} de 5{% if review.sample %}, texto de muestra{% endif %}</span></p></li>{% endfor %}</ul>
+  {% if let Some((average, count)) = rating %}<p class="voces__nota" data-entra="lanzadera">{{ "{:.1}"|format(average) }} de 5 en {{ count }} {% if *count == 1 %}opinión{% else %}opiniones{% endif %} de clientes.</p>{% endif %}
+  <ul class="voces__lista">{% for review in reviews %}<li><blockquote><p data-lee>{{ review.body }}</p></blockquote><p class="voces__quien" data-entra="lanzadera">{{ review.name }}{% if !review.piece.is_empty() %}, sobre {{ review.piece }}{% endif %}. <span>{{ review.rating }} de 5{% if review.sample %}, texto de muestra{% endif %}</span></p></li>{% endfor %}</ul>
 </section>
 
-<section class="dudas" id="preguntas" data-tinte="lino" data-tela="lino">
-  <h2 data-hila>Antes de comprar</h2>
-  <div class="dudas__lista">{% for (question, answer) in faq %}<details><summary>{{ question }}</summary><p>{{ answer }}</p></details>{% endfor %}
+<section class="dudas" id="preguntas" data-tinte="lino" data-tela="lino" data-corte="tijera">
+  <h2 data-hila="hilvan">Antes de comprar</h2>
+  <div class="dudas__lista">{% for (question, answer) in faq %}<details data-entra="lanzadera"><summary>{{ question }}</summary><p>{{ answer }}</p></details>{% endfor %}
   {% for offer in offers %}<p class="etiqueta">Cupón <strong>{{ offer.code }}</strong> {{ offer.description }} Vale hasta el {{ offer.ends_on|dia }}.</p>{% endfor %}</div>
 </section>
 {% endblock %}

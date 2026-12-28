@@ -2,7 +2,7 @@
   <a class="prenda__foto" href="/prendas/{{ piece.product.slug }}" data-teje{% if piece.second %} data-segunda="/static/img/{{ piece.product.image }}-2-960.webp"{% endif %} tabindex="-1" aria-hidden="true">
     <img src="/static/img/{{ piece.product.image }}-960.webp" srcset="/static/img/{{ piece.product.image }}-480.webp 480w, /static/img/{{ piece.product.image }}-960.webp 960w" sizes="(max-width: 700px) 92vw, 45vw" width="960" height="{% if piece.product.shape == "ancho" %}768{% else %}1200{% endif %}" alt="" loading="lazy" decoding="async">
   </a>
-  <div class="prenda__texto">
+  <div class="prenda__texto" data-tropa>
     <h3><a href="/prendas/{{ piece.product.slug }}">{{ piece.product.name }}</a></h3>
     <p>{{ piece.product.kind }}</p>
     <p class="precio">{% if piece.is_reduced() %}<s>{{ piece.product.price_cents|usd }}</s> {% endif %}<span data-precio>{{ piece.price_cents|usd }}</span></p>

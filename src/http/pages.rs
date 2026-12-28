@@ -30,12 +30,13 @@ use crate::{
 type Page = Result<Html<String>, PageError>;
 
 /// Las categorías, en el orden en que se enseñan.
-const CATEGORIES: [(&str, &str); 6] = [
+const CATEGORIES: [(&str, &str); 7] = [
     ("camisas", "Camisas"),
     ("calzado", "Tenis y calzado"),
     ("abrigos", "Abrigos"),
     ("punto", "Punto"),
     ("pantalones", "Pantalones"),
+    ("vestidos", "Vestidos y faldas"),
     ("accesorios", "Accesorios"),
 ];
 
@@ -127,7 +128,7 @@ pub async fn collection(State(state): State<AppState>, Query(asked): Query<InCat
         "coleccion",
         "/coleccion",
         "Colección completa y precios | Tálamo Wear",
-        "Todas las prendas de Tálamo Wear con su precio de hoy y las tallas que quedan: camisas, tenis, abrigos, punto, pantalones y accesorios.",
+        "Todas las prendas de Tálamo Wear con su precio de hoy y las tallas que quedan: camisas, calzado, pantalones, vestidos, abrigos, punto y accesorios.",
     );
     let structured = seo::collection(&state.shop.config.base_url, &pieces);
     Ok(Html(Collection { shell: shell.describing(&structured), pieces, categories, chosen }.render()?))

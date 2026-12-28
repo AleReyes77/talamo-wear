@@ -1,12 +1,12 @@
 <form class="agenda" data-agenda novalidate>
-  <fieldset class="agenda__servicios"><legend>Qué necesitas</legend>
+  <fieldset class="agenda__servicios" data-entra="lanzadera"><legend>Qué necesitas</legend>
     {% for service in services %}<label class="opcion"><input type="radio" name="service" value="{{ service.slug }}"{% if loop.first %} checked{% endif %}><span><strong>{{ service.name }}</strong> {{ service.minutes }} min, {% if service.price_cents == 0 %}sin costo{% else %}{{ service.price_cents|usd }}{% endif %}</span></label>{% endfor %}
   </fieldset>
-  <div class="agenda__cuando">
+  <div class="agenda__cuando" data-entra>
     <div class="mes" data-mes aria-label="Elige un día" role="group"></div>
     <fieldset class="horas"><legend data-dia-elegido>Elige un día</legend><div data-horas></div><p class="campo__error" data-error="time" role="alert"></p></fieldset>
   </div>
-  <div class="agenda__datos">
+  <div class="agenda__datos" data-entra="vertical">
     <label class="campo">Nombre <input name="name" autocomplete="name" maxlength="80" required><span class="campo__error" data-error="name"></span></label>
     <label class="campo">Correo <input name="email" type="email" autocomplete="email" maxlength="254" required><span class="campo__error" data-error="email"></span></label>
     <label class="campo">Teléfono <input name="phone" type="tel" autocomplete="tel" maxlength="24" required><span class="campo__error" data-error="phone"></span></label>

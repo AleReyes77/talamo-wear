@@ -25,8 +25,8 @@ function sombra() {
 }
 
 export class Tenis implements Parte {
-  /** De 0 a 1, cuánto se ve. Lo mueve la sección. */
-  readonly estado = { aparece: 0, giro: 0, salto: 0, avance: 0 };
+  /** `aparece` va de 0 a 1 y lo mueve la sección; `viene` es la altura de donde llega o a donde se va. */
+  readonly estado = { aparece: 0, giro: 0, salto: 0, avance: 0, viene: 1.6 };
   private readonly escena = new Scene();
   private readonly camara = new PerspectiveCamera(26, 1, 0.1, 40);
   private readonly pivote = new Group();
@@ -126,9 +126,9 @@ export class Tenis implements Parte {
       this.vuelta = acerca(this.vuelta + this.inercia, Math.round(this.vuelta / (Math.PI * 2)) * Math.PI * 2, this.inercia > 0.002 || this.inercia < -0.002 ? 0 : 0.5, dt);
       this.inclina = acerca(this.inclina, 0, 1.2, dt);
     }
-    const { aparece, giro, salto, avance } = this.estado;
+    const { aparece, giro, salto, avance, viene } = this.estado;
     this.pivote.rotation.set(0.24 + this.inclina + this.raton.y * 0.18, REPOSO + avance * Math.PI * 1.1 + this.vuelta + giro + this.raton.x * 0.35 + Math.sin(tiempo * 0.4) * 0.12 + (1 - aparece) * 2.6, Math.sin(tiempo * 0.7) * 0.03);
-    this.pivote.position.y = Math.sin(tiempo * 1.1) * 0.05 + salto * 0.55 + (1 - aparece) * 1.6;
+    this.pivote.position.y = Math.sin(tiempo * 1.1) * 0.05 + salto * 0.55 + (1 - aparece) * viene;
     this.pivote.scale.setScalar(0.35 + aparece * 0.65);
     const material = this.sombra.material as MeshBasicMaterial;
     material.opacity = limita(aparece * 1.2 - 0.2) * (1 - salto * 0.55);

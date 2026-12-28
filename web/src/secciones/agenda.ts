@@ -15,7 +15,7 @@ export function agenda() {
   if (!form) return;
   const [mes, horas, titulo, mensaje] = [$("[data-mes]", form)!, $("[data-horas]", form)!, $("[data-dia-elegido]", form)!, $("[data-mensaje]", form)!];
   let dias: Dia[] = [];
-  let [elegido, hora, pagina, vez] = ["", "", 0, 0];
+  let [elegido, hora, pagina, vez, pintado] = ["", "", 0, 0, ""];
   const servicio = () => $<HTMLInputElement>('[name="service"]:checked', form)?.value ?? "";
 
   const pinta = () => {
@@ -30,10 +30,14 @@ export function agenda() {
     };
     const suyos = dias.filter(({ date }) => date.startsWith(actual));
     const letras: HTMLElement[] = [..."LMMJVSD"].map((letra) => crea("span", { textContent: letra, ariaHidden: "true" }));
-    const rejilla = crea("div", { className: "mes__dias" }, ...letras);
-    for (const { date, state } of suyos) {
+    // Solo se voltean los días cuando cambia el mes, no con cada toque.
+    const rejilla = crea("div", { className: `mes__dias${pintado === actual ? "" : " nuevo"}` }, ...letras);
+    pintado = actual;
+    const hueco = suyos[0] ? (fecha(suyos[0].date).getDay() + 6) % 7 : 0;
+    for (const [i, { date, state }] of suyos.entries()) {
       const boton = crea("button", { type: "button", textContent: String(Number(date.slice(8))), disabled: state !== "abierto", ariaLabel: LARGO.format(fecha(date)) });
-      if (date === suyos[0]!.date) boton.style.gridColumnStart = String(((fecha(date).getDay() + 6) % 7) + 1);
+      if (!i) boton.style.gridColumnStart = String(hueco + 1);
+      boton.style.setProperty("--n", String(((i + hueco) % 7) + Math.floor((i + hueco) / 7) * 2));
       boton.dataset.estado = state;
       boton.setAttribute("aria-pressed", String(date === elegido));
       boton.addEventListener("click", () => { elegido = date; hora = ""; pinta(); $<HTMLButtonElement>('[aria-pressed="true"]', mes)?.focus(); void traeHoras(); });
@@ -50,11 +54,12 @@ export function agenda() {
       const libres = await pide<string[]>(`/api/horas?service=${servicio()}&date=${elegido}`);
       if (esta !== vez) return;
       if (!libres.includes(hora)) hora = "";
-      const opciones: HTMLElement[] = libres.map((texto) => {
+      const opciones: HTMLElement[] = libres.map((texto, i) => {
         const opcion = document.createElement("input");
         Object.assign(opcion, { type: "radio", name: "time", value: texto, checked: texto === hora });
         opcion.addEventListener("change", () => { hora = texto; });
         const etiqueta = document.createElement("label");
+        etiqueta.style.setProperty("--n", String(i));
         etiqueta.append(opcion, Object.assign(document.createElement("span"), { textContent: texto }));
         return etiqueta;
       });

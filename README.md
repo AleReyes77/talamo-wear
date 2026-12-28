@@ -1,6 +1,6 @@
 # Tálamo Wear
 
-Tienda de ropa ficticia de Granada, Nicaragua: camisas, tenis, abrigos, punto y accesorios. La página entera es una tela. Se arruga cuando la tocas, cambia de color al bajar y las fotos se tejen hilo por hilo al entrar y se deshilan al salir. Detrás hay una tienda completa: existencias en vivo, bolsa, cobros, citas en el taller, cuentas de cliente y un panel para el equipo.
+Tienda de ropa ficticia de Granada, Nicaragua: 60 prendas entre camisas, pantalones, calzado, vestidos, abrigos, punto y accesorios. La página entera es una tela. Se arruga cuando la tocas, cambia de color al bajar y las fotos se tejen hilo por hilo al entrar y se deshilan al salir. Detrás hay una tienda completa: existencias en vivo, bolsa, cobros, citas en el taller, cuentas de cliente y un panel para el equipo.
 
 **Rust** (Axum, SQLite, Askama), **TypeScript** (Three.js, GSAP, Lenis) y, para publicarla, **Redis**, **Nginx** y **Docker**.
 

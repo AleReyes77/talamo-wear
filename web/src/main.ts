@@ -5,7 +5,7 @@ import { existencias } from "./base/existencias";
 import { entradas, lectura, titulos } from "./base/hila";
 import { detiene, gsap, ScrollTrigger, sigue } from "./base/movimiento";
 import { sonido } from "./base/sonido";
-import { abre, enlaces } from "./base/telar";
+import { abre, aterriza, enlaces } from "./base/telar";
 import { videos } from "./base/video";
 
 function barra() {
@@ -33,6 +33,7 @@ function menu() {
 
 async function tienda() {
   document.documentElement.classList.toggle("con-gestos", !quieto);
+  aterriza();
   barra();
   menu();
   enlaces();
