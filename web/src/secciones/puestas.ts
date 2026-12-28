@@ -3,6 +3,9 @@ import { $, $$, crea, limita, quieto, tactil } from "../base/dom";
 import { detiene, gsap, lenis, ScrollTrigger, sigue } from "../base/movimiento";
 import { elige } from "../base/video";
 import type { Tela } from "../tela";
+import type { Gesto } from "../tela/tejidos";
+
+const PUESTAS: [Gesto, Gesto][] = [["rollo", "tiras"], ["tiras", "tiron"], ["tinte", "arruga"], ["puntadas", "tiras"], ["dobla", "tiron"]];
 
 export function puestas(tela: Tela | null) {
   const seccion = $("[data-puestas]");
@@ -23,13 +26,32 @@ export function puestas(tela: Tela | null) {
   const disparo = corre.scrollTrigger!;
 
   // Cada foto se teje al entrar por la derecha y se desteje al salir por la izquierda.
+  const cerca = new Set<Element>();
+  let subio = false;
+  const muestra = (foto: Element, demora = 0) => {
+    const hay = subio && cerca.has(foto);
+    tela?.tejidoDe(foto)?.teje(hay ? 1 : 0, hay ? 1.4 : 0.5, demora);
+  };
   const mira = new IntersectionObserver((entradas) => {
-    for (const { target, isIntersecting } of entradas) tela?.tejidoDe(target)?.teje(isIntersecting ? 1 : 0, isIntersecting ? 1.4 : 0.6);
-  }, { rootMargin: "0px -7% 0px -4%" });
-  for (const foto of fotos) {
+    for (const { target, isIntersecting, boundingClientRect } of entradas) {
+      isIntersecting ? cerca.add(target) : cerca.delete(target);
+      const tejido = tela?.tejidoDe(target);
+      // Las que vuelven por la izquierda ya están hechas: las arma el propio recorrido.
+      if (isIntersecting && subio && tejido && boundingClientRect.right < innerWidth * 0.24) tejido.estado.t = 1;
+      else if (isIntersecting || boundingClientRect.right > 0) muestra(target);
+    }
+  }, { rootMargin: "0px -7% 0px 0px" });
+  // Nada se enseña antes de que suba el telón.
+  ScrollTrigger.create({
+    trigger: seccion, start: "top 38%", end: "bottom top",
+    onEnter: () => { subio = true; let turno = 0; for (const foto of fotos) if (cerca.has(foto)) muestra(foto, turno++ * 0.16); },
+    onLeaveBack: () => { subio = false; for (const foto of cerca) muestra(foto); },
+  });
+  for (const [i, foto] of fotos.entries()) {
     const video = $<HTMLVideoElement>("video", foto);
     if (video) elige(video);
-    tela?.teje(foto, { aire: 0.1 });
+    const [entra, sale] = PUESTAS[i % PUESTAS.length]!;
+    tela?.teje(foto, { aire: 0.1, entra, sale, escurre: "lado" });
     foto.classList.add("en-tela");
     mira.observe(foto);
   }
@@ -78,7 +100,11 @@ function amplia() {
   hoja.append(imagen, crea("button", { type: "button", className: "cerrar", textContent: "Cerrar" }));
   document.body.append(hoja);
   hoja.addEventListener("click", () => hoja.close());
-  hoja.addEventListener("close", sigue);
+  hoja.addEventListener("close", () => {
+    sigue();
+    // La ventana espera a que la foto termine de cerrarse, como una tela que se pliega de lado.
+    if (!quieto) gsap.to(imagen, { clipPath: "inset(0% 50% 0% 50%)", duration: 0.5, ease: "power3.in", overwrite: true });
+  });
   for (const boton of $$("[data-amplia]")) boton.addEventListener("click", () => {
     const foto = $<HTMLImageElement>("img", boton)!;
     imagen.src = foto.dataset.grande ?? foto.src;

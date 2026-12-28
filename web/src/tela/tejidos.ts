@@ -1,6 +1,6 @@
 /** Fotos y videos que se tejen y se destejen en el sitio exacto donde la página los pone. */
 import { LinearFilter, LinearMipmapLinearFilter, Mesh, NoColorSpace, PlaneGeometry, ShaderMaterial, Texture, Vector2, Vector3, VideoTexture } from "three";
-import { $, acerca } from "../base/dom";
+import { $, acerca, suave } from "../base/dom";
 import { gsap } from "../base/movimiento";
 import type { Mundo, Parte } from "./mundo";
 import frag from "./tejido.frag.glsl";
@@ -26,6 +26,10 @@ function cubre(textura: Texture | null, ancho: number, alto: number, destino: Ve
   destino.set(Math.min(1, marco / razon), Math.min(1, razon / marco));
 }
 
+/** Las maneras en que una foto llega o se va. */
+export const GESTOS = { trama: 0, tiras: 1, rollo: 2, tiron: 3, puntadas: 4, tinte: 5, arruga: 6, dobla: 7 };
+export type Gesto = keyof typeof GESTOS;
+
 export interface Opciones {
   foto?: string;
   segunda?: string;
@@ -34,6 +38,11 @@ export interface Opciones {
   textura?: Texture;
   paso?: number;
   orden?: number;
+  entra?: Gesto;
+  /** Si no se dice, se va como vino. */
+  sale?: Gesto;
+  /** La salida sigue al desplazamiento: se va deshaciendo mientras sube, y también por la izquierda si corre de lado. */
+  escurre?: "arriba" | "lado";
   /** El marco no se mide: lo pone quien lo usa. */
   libre?: boolean;
   /** Se acerca un poco la foto para poder moverla dentro del marco. */
@@ -53,14 +62,19 @@ export class Tejido {
   private roce = 0;
   private readonly punto = new Vector2(0.5, 0.5);
   suelto = 1;
+  entra: Gesto;
+  sale: Gesto;
 
   constructor(readonly elemento: HTMLElement | null, private readonly opciones: Opciones) {
+    this.entra = opciones.entra ?? "trama";
+    this.sale = opciones.sale ?? this.entra;
     const material = new ShaderMaterial({
       vertexShader: vert, fragmentShader: frag, transparent: true, premultipliedAlpha: true, depthTest: false, depthWrite: false, toneMapped: false, side: 2,
       uniforms: {
         uTam: { value: new Vector2(1, 1) }, uCubre: { value: new Vector2(1, 1) }, uCubre2: { value: new Vector2(1, 1) }, uT: { value: 0 }, uMezcla: { value: 0 },
         uPaso: { value: opciones.paso ?? 7 }, uZoom: { value: 1 - (opciones.aire ?? 0) }, uCorre: { value: new Vector2() }, uFoto: { value: null }, uFoto2: { value: null }, uOpaca: { value: 1 },
         uTiempo: { value: 0 }, uTiron: { value: 0 }, uRoce: { value: new Vector3(0.5, 0.5, 0) }, uSuelto: { value: 1 },
+        uGesto: { value: GESTOS[this.entra] }, uAzar: { value: Math.random() * 6 }, uDesde: { value: new Vector2(0.3 + Math.random() * 0.4, 0.3 + Math.random() * 0.4) },
       },
     });
     // Se mezcla sobre la tela con los hilos ya multiplicados por su transparencia.
@@ -120,8 +134,16 @@ export class Tejido {
   get tieneSegunda() { return this.otra !== null; }
 
   teje(t: number, duracion = 1.5, demora = 0) {
-    return gsap.to(this.estado, { t, duration: duracion, delay: demora, ease: t ? "power2.inOut" : "power2.in", overwrite: "auto" });
+    const gesto = t ? this.entra : this.sale;
+    // A medio camino sigue con el gesto que traía: cambiarlo ahí se vería como un salto.
+    const empieza = () => { if (this.estado.t < 0.02 || this.estado.t > 0.98) this.usa(gesto); };
+    return gsap.to(this.estado, { t, duration: duracion, delay: demora, ease: t ? "power2.inOut" : "power1.in", overwrite: "auto", onStart: empieza });
   }
+
+  /** Cuánto deja ver la tela que tiene detrás. */
+  set opaca(valor: number) { this.malla.material.uniforms.uOpaca!.value = valor; }
+
+  usa(gesto: Gesto) { this.malla.material.uniforms.uGesto!.value = GESTOS[gesto]; }
 
   mezcla(valor: number) {
     return gsap.to(this.estado, { mezcla: valor, duration: 0.95, ease: "power2.inOut", overwrite: "auto" });
@@ -161,13 +183,22 @@ export class Tejido {
     if (this.otra) cubre(this.otra, ancho, alto, uniforms.uCubre2!.value);
     const aire = this.opciones.aire ?? 0;
     if (aire) uniforms.uCorre!.value.y = ((y + alto / 2) / mundo.alto - 0.5) * -aire * 0.8;
-    uniforms.uT!.value = this.estado.t;
+    uniforms.uT!.value = this.estado.t * this.escurrido(mundo, x + ancho, y + alto);
     uniforms.uMezcla!.value = this.otra ? this.estado.mezcla : 0;
     uniforms.uTiempo!.value = mundo.tiempo;
     uniforms.uTiron!.value = mundo.tiron * this.suelto;
     uniforms.uSuelto!.value = this.suelto;
     const roce = uniforms.uRoce!.value as Vector3;
     roce.set(acerca(roce.x, this.punto.x, 8, dt), acerca(roce.y, this.punto.y, 8, dt), acerca(roce.z, this.roce, 5, dt));
+  }
+
+  /** De 1 a 0 mientras la foto termina de salir de la pantalla. */
+  private escurrido(mundo: Mundo, derecha: number, abajo: number) {
+    const { escurre } = this.opciones;
+    if (!escurre) return 1;
+    const queda = Math.min(suave(0.03, 0.4, abajo / mundo.alto), escurre === "lado" ? suave(0, 0.24, derecha / mundo.ancho) : 1);
+    if (queda < 1 && this.estado.t === 1) this.usa(this.sale);
+    return queda;
   }
 
   private suelta() {

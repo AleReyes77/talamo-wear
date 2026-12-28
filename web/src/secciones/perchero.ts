@@ -10,18 +10,26 @@ export function perchero(tela: Tela | null) {
     const filtros = $$("[data-filtro]", seccion);
     const acomoda = (tipo: string) => {
       let lugar = 0;
+      const altas: boolean[] = [];
       for (const prenda of prendas) {
         const entra = (!tipo || prenda.dataset.categoria === tipo) && lugar < tope;
         prenda.hidden = !entra;
-        if (entra) prenda.dataset.lugar = String(lugar++ % 7);
+        if (!entra) continue;
+        // La tercera sube a ocupar el hueco, salvo que la primera sea más larga que su vecina.
+        prenda.toggleAttribute("data-abajo", lugar % 7 === 2 && altas.at(-2)! && !altas.at(-1)!);
+        altas.push(prenda.classList.contains("prenda--alto"));
+        prenda.dataset.lugar = String(lugar++ % 7);
       }
     };
-    const elige = async (tipo: string) => {
+    const marca = (tipo: string) => {
       for (const filtro of filtros) {
         const es = filtro.dataset.filtro === tipo;
         if (filtro.tagName === "A") es ? filtro.setAttribute("aria-current", "true") : filtro.removeAttribute("aria-current");
         else filtro.setAttribute("aria-pressed", String(es));
       }
+    };
+    const elige = async (tipo: string) => {
+      marca(tipo);
       if (!quieto) {
         const visibles = prendas.filter((prenda) => !prenda.hidden);
         for (const prenda of visibles) tela?.tejidoDe($("[data-teje]", prenda)!)?.teje(0, 0.42);
@@ -39,7 +47,9 @@ export function perchero(tela: Tela | null) {
       }
     };
     const pedida = seccion.dataset.elegida || new URLSearchParams(location.search).get("categoria") || "";
-    acomoda(filtros.some((filtro) => filtro.dataset.filtro === pedida) ? pedida : "");
+    const primera = filtros.some((filtro) => filtro.dataset.filtro === pedida) ? pedida : "";
+    marca(primera);
+    acomoda(primera);
     for (const filtro of filtros) filtro.addEventListener("click", (event) => {
       event.preventDefault();
       event.stopPropagation();

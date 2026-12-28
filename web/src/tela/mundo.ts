@@ -82,19 +82,21 @@ export class Mundo {
     this.tiempo += dt;
     this.tiron = acerca(this.tiron, velocidad(), 9, dt);
     for (const parte of this.partes) parte.mueve(dt, this.tiempo);
+    // Antes de dibujar: cambiar el tamaño borra el lienzo, y después se vería un destello.
+    this.adapta(ms);
     this.renderer.clear();
     this.renderer.render(this.escena, this.camara);
     for (const accion of this.encima) accion();
-    this.adapta(ms);
   };
 
   /** Si el equipo no llega a 60 cuadros, se dibuja con menos puntos; nunca al revés de golpe. */
   private adapta(ms: number) {
     // Al abrir siempre hay trabajo de más: no dice nada del equipo.
     if (ms > 120 || this.tiempo < 5) return;
-    this.lentos = ms > 21 ? this.lentos + 1 : Math.max(0, this.lentos - 0.6);
+    // Un cuadro muy lento pesa más que uno apenas lento: así se corrige antes de que se note.
+    this.lentos = ms > 21 ? this.lentos + ms / 16.7 - 0.25 : Math.max(0, this.lentos - 0.6);
     this.rapidos = ms < 17.5 ? this.rapidos + 1 : 0;
-    if (this.lentos > 24 && this.escala > 0.62) this.cambia(this.escala * 0.84);
+    if (this.lentos > 24 && this.escala > 0.62) this.cambia(this.escala * (ms > 30 ? 0.74 : 0.84));
     else if (this.rapidos > 900 && this.escala < this.tope * 0.98) this.cambia(this.escala * 1.12);
   }
 

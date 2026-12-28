@@ -8,11 +8,34 @@ El tálamo es la parte del cerebro por la que pasa todo lo que toca la piel ante
 
 Hay un solo lienzo de WebGL, fijo detrás de la página. Dibuja una tela con pliegues que caminan despacio, se hunde bajo el cursor y se ondula al bajar. El relieve sale de escaneos de telas reales: lino, mezclilla, lana en espiga, satén, terciopelo, ante y punto.
 
-Al pasar de una sección a otra, el color sube por los hilos como un tinte: unos chupan más que otros y el borde queda desparejo. El texto es HTML normal, encima: se puede seleccionar, traducir, leer con un lector de pantalla e indexar.
+Entre una sección y la siguiente hay un corte, y ninguno se parece al anterior:
+
+| Corte | Dónde | Qué se ve |
+| --- | --- | --- |
+| Rasgado | El tacto, opiniones | La tela se rompe de un lado al otro y suelta hilos |
+| Cintas | Taller | Tiras que pasan por encima y por debajo |
+| Tijera | Colección, preguntas | Un filo de zigzag y el retal que cae |
+| Ojales | Camisas | Ojales cosidos que se abren hasta tocarse |
+| Cremallera | Tobillo | El carro sube y las dos orillas se separan |
+| Pisadas | Calzado | Suelas que cruzan la tela y se extienden |
+| Mancha | Telas | Gotas de tinte que se juntan |
+| Bastillas | Pantalones | Piernas que se doblan hacia arriba, con su doble costura |
+| Costura | Servicios, prendas parecidas | Saltan las puntadas y el hilo se va arrastrando |
+| Telón | Puestas | Sube recogido en ondas, con galón y fleco |
+| Flecos | Citas | Hilos anudados que se sueltan |
+| Rollo | Pie | La tela se enrolla sobre sí misma |
+
+Se dibujan en `web/src/tela/cortes.glsl`. Para cambiar uno basta con el atributo `data-corte` de la sección. El texto es HTML normal, encima: se puede seleccionar, traducir, leer con un lector de pantalla e indexar.
 
 ## Las fotos tejidas
 
-Cada foto entra en dos pasos, como en un telar: baja la urdimbre y después cruza la trama, una pasada por lado. Cuando termina, los hilos se cierran y queda la foto entera, con las orillas deshilachadas. Al salir se deshila. Los títulos usan el mismo gesto con tiras horizontales.
+Una foto puede llegar de ocho maneras y casi nunca se va como vino: tejida, en tiras, desenrollada, de un tirón, por puntadas, teñida, arrugada o doblada. Van en ronda para que dos vecinas no repitan. Al terminar queda la foto entera, con las orillas deshilachadas.
+
+Los títulos tienen cuatro: tiras cruzadas, tiras que suben y bajan, retazos que encajan y una aguja que va dejando las letras.
+
+## De una página a otra
+
+La foto que se toca vuela hasta su sitio en la página de la prenda mientras una tijera abre el telón. A la colección se entra por cintas, y al resto, por la trama del telar.
 
 Sin WebGL, o si alguien pide menos movimiento, las fotos aparecen enteras y la página funciona igual.
 
@@ -46,9 +69,14 @@ Cada color sale de un tinte o de un material.
 | El tacto | El texto se enciende palabra por palabra; tocar un lugar del cuerpo muestra su prenda |
 | Taller | Cinco pasos, de la mota a la manga, en una escena fija |
 | Colección | Prendas con precio de temporada, tallas y lo que queda de cada una |
+| Camisas | Un ropero visto de frente: cuelgan de canto y la que toca se vuelve hacia ti |
 | Tobillo | El tenis en 3D: gira al bajar y al arrastrarlo, y cambia de color |
+| Calzado | Una calle en perspectiva: cada par se levanta del suelo y pasa a tu lado |
 | Telas | Elegir una muestra viste la página entera con ella |
+| Pantalones | Dos mitades llegan en sentidos opuestos y encajan en la costura del medio |
 | Servicios, puestas, citas, mapa, opiniones y preguntas | Todo sale del panel |
+
+Camisas, calzado y pantalones salen solos del catálogo: una prenda nueva en el panel aparece también en su escena.
 
 ## Accesibilidad
 

@@ -3,14 +3,18 @@ import { $, $$, mezcla, quieto, suave } from "../base/dom";
 import { hila } from "../base/hila";
 import { ScrollTrigger } from "../base/movimiento";
 import type { Tela } from "../tela";
+import type { Gesto } from "../tela/tejidos";
+
+/** Cada paso aparece como lo que cuenta: se hila, se tiñe, se teje, se corta y se cose. */
+const PASOS: [Gesto, Gesto][] = [["tiron", "tiron"], ["tinte", "tinte"], ["trama", "trama"], ["tiras", "tiras"], ["puntadas", "rollo"]];
 
 export function taller(tela: Tela | null) {
   const seccion = $("[data-taller]");
   if (!seccion || quieto) return;
   const pasos = $$("[data-paso]", seccion);
   const textos = $$("[data-texto]", seccion);
-  const nombres = textos.map((texto) => hila($("h3", texto)!));
-  const tejidos = pasos.map((paso) => tela?.teje(paso, { aire: 0.1 }) ?? null);
+  const nombres = textos.map((texto, i) => hila($("h3", texto)!, (["hilvan", "trama", "urdimbre", "corte", "hilvan"] as const)[i]));
+  const tejidos = pasos.map((paso, i) => tela?.teje(paso, { aire: 0.1, entra: PASOS[i]?.[0], sale: PASOS[i]?.[1] }) ?? null);
   if (!tela?.tejidos) for (const paso of pasos) paso.dataset.urde = "";
   let actual = -1;
   const muestra = (indice: number) => {

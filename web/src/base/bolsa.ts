@@ -97,14 +97,20 @@ export function bolsa() {
     } catch (error) { if (esta === vez) lista.replaceChildren(crea("li", { textContent: (error as Error).message })); }
   };
   oyentes.add(() => { if (hoja.open) void pinta(); });
+  const papel = $(".bolsa__hoja", hoja)!;
   const abre = () => {
     if (hoja.open) return;
     void pinta();
     hoja.showModal();
     detiene();
-    if (!quieto) gsap.fromTo($(".bolsa__hoja", hoja), { xPercent: 104, rotate: 1.5 }, { xPercent: 0, rotate: 0, duration: 0.75, ease: "expo.out" });
+    if (!quieto) gsap.fromTo(papel, { xPercent: 104, rotate: 1.5 }, { xPercent: 0, rotate: 0, duration: 0.75, ease: "expo.out" });
   };
-  hoja.addEventListener("close", sigue);
+  hoja.addEventListener("close", () => {
+    // Lo que dejó escrito la entrada le ganaría a la salida, que vive en la hoja de estilos.
+    gsap.killTweensOf(papel);
+    gsap.set(papel, { clearProps: "transform" });
+    sigue();
+  });
   hoja.addEventListener("click", (event) => { if (event.target === hoja) hoja.close(); });
   for (const boton of $$("[data-abre-bolsa]")) boton.addEventListener("click", abre);
 

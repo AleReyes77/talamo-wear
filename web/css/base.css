@@ -72,14 +72,32 @@ html:not(.con-tela) {
 }
 .con-gestos [data-urde] { mask-image: repeating-linear-gradient(0deg, #000 0 calc(var(--p) * 7px), #0000 calc(var(--p) * 7px) 7px), repeating-linear-gradient(90deg, #000 0 calc(var(--p) * var(--p) * 7px), #0000 calc(var(--p) * var(--p) * 7px) 7px); }
 .con-gestos :is([data-entra], [data-urde]).tejido { --p: 1; }
-.con-gestos .cosido { mask-image: none !important; }
+.con-gestos [data-entra="vertical"] { mask-image: repeating-linear-gradient(90deg, #000 0 calc(var(--p) * 12px), #0000 calc(var(--p) * 12px) 12px); }
+.con-gestos [data-entra="vertical"].fue { mask-image: repeating-linear-gradient(270deg, #000 0 calc(var(--p) * 12px), #0000 calc(var(--p) * 12px) 12px); }
+.con-gestos [data-entra="persiana"] { transition-duration: 1.5s; mask-image: repeating-linear-gradient(90deg, #000 0 calc(var(--p) * 100% / 11), #0000 0 calc(100% / 11)); }
+.con-gestos [data-entra="persiana"].fue { mask-image: repeating-linear-gradient(270deg, #000 0 calc(var(--p) * 100% / 11), #0000 0 calc(100% / 11)); }
+
+/* Lanzadera: una pasada va y la siguiente viene. Al irse, siguen de largo por el otro lado. */
+.con-gestos :is([data-entra="lanzadera"], [data-tropa=""] > *, [data-tropa="manual"] > *) { mask-image: none; clip-path: inset(-1.6rem 100% -1.6rem 0); transition: clip-path 1s var(--cruza); transition-delay: calc(var(--i, 0) * 65ms); }
+.con-gestos :is([data-entra="lanzadera"]:nth-child(even), [data-tropa=""] > :nth-child(even), [data-tropa="manual"] > :nth-child(even)) { clip-path: inset(-1.6rem 0 -1.6rem 100%); }
+.con-gestos :is([data-entra="lanzadera"], [data-tropa=""] > *, [data-tropa="manual"] > *):is(.fue, .fue > *) { clip-path: inset(-1.6rem 0 -1.6rem 100%); transition: clip-path .6s cubic-bezier(.7, 0, .84, 0); transition-delay: calc(var(--i, 0) * 30ms); }
+.con-gestos :is([data-entra="lanzadera"]:nth-child(even), [data-tropa=""] > :nth-child(even), [data-tropa="manual"] > :nth-child(even)):is(.fue, .fue > *) { clip-path: inset(-1.6rem 100% -1.6rem 0); }
+.con-gestos :is([data-entra="lanzadera"], [data-tropa=""] > *, [data-tropa="manual"] > *):is(.tejido, .tejido > *) { clip-path: inset(-1.6rem -1rem); }
+.con-gestos [data-tropa=""] > :is(h1, h2):has(.hila) { clip-path: none; }
 
 /* Títulos que se cruzan como la trama. */
 .hila { position: relative; display: block; }
 .hila__base { display: block; opacity: 0; }
-.hila__hebra { position: absolute; inset: 0; display: block; will-change: transform; }
+.hila__hebra { position: absolute; inset: 0; display: block; opacity: 0; will-change: transform; }
+.hila--urdimbre { overflow: clip; overflow-clip-margin: .24em; }
+.hila--corte > .hila__hebra { transform-origin: 40% 60%; }
+.hila__letra { position: absolute; display: block; opacity: 0; white-space: pre; transform-origin: 30% 80%; will-change: transform; }
+.hila__hilo { position: absolute; left: 0; overflow: visible; pointer-events: none; opacity: 0; z-index: 1; }
+.hila__hilo > path { fill: none; stroke: var(--oro); stroke-width: 2.5; stroke-dasharray: 15 9; stroke-linecap: round; }
+.hila__hilo g path { fill: #e9d9a8; }
 .hila.entera > .hila__base { opacity: 1; }
-.hila.entera > .hila__hebra { display: none; }
+.hila.entera > :not(.hila__base) { display: none; }
+.palabra { display: inline-block; }
 
 .boton {
   --fondo: var(--oro); --letra: var(--anil); --pasa: var(--claro);
@@ -141,6 +159,12 @@ html:not(.con-tela) {
 
 dialog { color: var(--claro); border: 0; padding: 0; max-width: none; max-height: none; }
 dialog::backdrop { background: #070a16b3; }
+/* Las hojas también se van: la ventana espera a que terminen antes de cerrarse. */
+@media (prefers-reduced-motion: no-preference) {
+  dialog { transition: display .55s allow-discrete, overlay .55s allow-discrete; }
+  dialog::backdrop { transition: display .55s allow-discrete, overlay .55s allow-discrete, opacity .45s; }
+  dialog:not([open])::backdrop { opacity: 0; }
+}
 .cerrar { min-height: 2.9rem; padding: 0 .4rem; font-weight: 600; text-decoration: underline dashed 1px; text-underline-offset: .3em; }
 
 @media (max-width: 700px) {

@@ -1,5 +1,5 @@
-<footer class="pie" data-tinte="cochinilla" data-tela="terciopelo">
-  <div class="pie__datos">
+<footer class="pie" data-tinte="cochinilla" data-tela="terciopelo" data-corte="rollo">
+  <div class="pie__datos" data-tropa>
     <p class="pie__hoy">{{ shell.today }}</p>
     <address>Calle La Calzada<br>Granada, Nicaragua</address>
     <p>Lunes a viernes, de 9 a 18<br>Sábados, de 9 a 15</p>
@@ -12,6 +12,6 @@
       {% for (name, url) in shell.socials() %}<a href="{{ url }}" rel="noopener" target="_blank">{{ name }}</a>{% endfor %}
     </nav>
   </div>
-  <p class="pie__marca" data-hila>Tálamo</p>
+  <p class="pie__marca" data-hila="urdimbre">Tálamo</p>
   <p class="pie__fin">Tienda de demostración. Fotos, telas y modelo 3D con licencia libre.</p>
 </footer>

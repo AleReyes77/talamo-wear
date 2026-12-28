@@ -28,7 +28,8 @@ async function json(path, body) {
 async function page(path) {
   const response = await fetch(BASE + path, { headers: { "sec-fetch-site": "none" } });
   if (!response.ok) throw new Error(`${path} respondió ${response.status}`);
-  return (await response.text()).replace("<body ", "<body data-vista ");
+  // Go Live pierde lo que va después de «?» si la carpeta no termina en barra.
+  return (await response.text()).replace("<body ", "<body data-vista ").replaceAll('href="/coleccion?', 'href="/coleccion/?');
 }
 
 const options = (html, name) => [...html.matchAll(new RegExp(`name="${name}" value="([^"]+)"`, "g"))].map(([, value]) => value);
