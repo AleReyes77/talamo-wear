@@ -220,8 +220,9 @@ pub const RESOURCES: &[Resource] = &[
     },
 ];
 
-const CATEGORIES: &[&str] = &["camisas", "abrigos", "punto", "pantalones", "calzado", "accesorios"];
-const SEASON_CATEGORIES: &[&str] = &["todo", "camisas", "abrigos", "punto", "pantalones", "calzado", "accesorios"];
+const CATEGORIES: &[&str] = &["camisas", "pantalones", "calzado", "vestidos", "abrigos", "punto", "accesorios"];
+const SEASON_CATEGORIES: &[&str] =
+    &["todo", "camisas", "pantalones", "calzado", "vestidos", "abrigos", "punto", "accesorios"];
 const FABRICS: &[&str] = &["lino", "mezclilla", "espiga", "saten", "ante", "terciopelo", "punto"];
 
 pub fn find(table: &str) -> Option<&'static Resource> {
