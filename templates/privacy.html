@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<article class="texto" data-tinte="lino" data-tela="lino">
+  <h1 data-hila>Privacidad y condiciones</h1>
+  <h2>Qué guardamos</h2><p>Al comprar: tu nombre, correo, teléfono, la dirección si hay entrega y lo que pediste. Al reservar una cita: tu nombre, correo, teléfono y tus notas. Si abres una cuenta, también una huella de tu clave que no se puede convertir de vuelta en la clave.</p>
+  <h2>Tu tarjeta</h2><p>Los números de tu tarjeta van directo a la pasarela, Stripe o PayPal. Nosotros solo recibimos el resultado, el monto y un número de cobro para poder devolverte el dinero.</p>
+  <h2>Para qué</h2><p>Para entregarte el pedido, atender tu cita y escribirte sobre ellos. No vendemos tus datos, no usamos publicidad y no hay rastreadores. Una sola cookie mantiene abierta tu sesión; tu bolsa vive en tu navegador.</p>
+  <h2>El mapa</h2><p>El mapa carga sus cuadros desde OpenStreetMap, que ve tu dirección de internet cuando te acercas a esa parte de la página.</p>
+  <h2>Cambios, cancelaciones y devoluciones</h2><p>Puedes cancelar desde la página de tu pedido hasta que empieza a prepararse. Si pagaste en línea, el dinero vuelve por el mismo camino. Tienes treinta días para cambiar la talla de una prenda sin usar; las bordadas no se cambian.</p>
+  <h2>Borrar tus datos</h2><p>Desde tu cuenta puedes borrarla con un botón. Si compraste sin cuenta, escribe a <a href="mailto:{{ shell.contact.email }}">{{ shell.contact.email }}</a> desde el mismo correo y lo hacemos nosotros.</p>
+</article>
+{% endblock %}

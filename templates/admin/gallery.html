@@ -1,0 +1,23 @@
+{% extends "admin/base.html" %}
+{% block title %}Galería{% endblock %}
+{% block content %}
+<header class="panel__cabeza"><div><h1>Galería</h1><p>Las fotos se convierten a WebP en tu navegador antes de subir. Los videos van en MP4 o WebM, hasta 40 MB.</p></div></header>
+<form class="subir" method="post" enctype="multipart/form-data" data-subir>
+  <label>Foto o video <input type="file" name="file" accept="image/webp,image/avif,image/jpeg,image/png,video/mp4,video/webm" required></label>
+  <label>Qué se ve <input name="alt" maxlength="160" required></label>
+  <input type="hidden" name="width"><input type="hidden" name="height">
+  <button class="boton">Subir a la galería</button>
+  <p role="status" data-mensaje></p>
+</form>
+<ul class="panel__galeria">
+  {% for item in media %}
+  <li{% if !item.visible %} data-oculta{% endif %}>
+    {% if item.uploaded && item.kind == "video" %}<video src="/subidas/{{ item.file }}" muted controls preload="metadata"></video>
+    {% else %}<img src="{% if item.uploaded %}/subidas/{{ item.file }}{% else if item.kind == "video" %}/static/video/{{ item.file }}.webp{% else %}/static/img/{{ item.file }}-480.webp{% endif %}" alt="" loading="lazy">{% endif %}
+    <p>{{ item.alt }}</p>
+    <form method="post" action="/admin/galeria/{{ item.id }}/ver"><input type="hidden" name="visible" value="{{ !item.visible }}"><button>{% if item.visible %}Ocultar{% else %}Mostrar{% endif %}</button></form>
+    <form method="post" action="/admin/galeria/{{ item.id }}/borrar"><button data-confirmar="¿Quitar esta entrada de la galería? No se puede deshacer.">Quitar</button></form>
+  </li>
+  {% endfor %}
+</ul>
+{% endblock %}

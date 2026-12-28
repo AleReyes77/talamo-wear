@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="es-NI">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+  <title>{% if status == 404 %}No está aquí{% else %}Algo se enredó{% endif %} | Tálamo Wear</title>
+  <link rel="icon" href="/static/img/icono.webp" type="image/webp"><link rel="stylesheet" href="/static/error.css">
+</head>
+<body><main><a href="/">Tálamo</a><h1>{% if status == 404 %}Este hilo no lleva a nada{% else %}Algo se enredó{% endif %}</h1><p>{{ message }}</p><p><a href="/coleccion">Ver la colección</a></p></main></body>
+</html>

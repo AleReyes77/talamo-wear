@@ -1,0 +1,26 @@
+{% extends "admin/base.html" %}
+{% import "admin/pedidos.html" as m %}
+{% block title %}Clientes{% endblock %}
+{% block content %}
+<header class="panel__cabeza"><h1>Clientes</h1>
+  <form><label>Nombre, correo, teléfono o código <input type="search" name="q" value="{{ text }}"></label> <button>Buscar</button></form>
+</header>
+{% if let Some(erased) = erased %}<p role="status" class="panel__aviso">Se borraron los datos personales de {{ erased }} {% if *erased == 1 %}pedido o cita{% else %}pedidos y citas{% endif %}.</p>{% endif %}
+{% if !text.is_empty() %}<h2>Pedidos</h2>{% if rows.is_empty() %}<p>Ningún pedido coincide con «{{ text }}».</p>{% else %}{% call m::pedidos(rows) %}{% endif %}<h2>Personas</h2>{% endif %}
+{% if customers.is_empty() %}<p>{% if text.is_empty() %}Aquí aparecerán quienes compren.{% else %}Nadie coincide con «{{ text }}».{% endif %}</p>{% else %}
+<div class="tabla"><table>
+  <thead><tr><th scope="col">Nombre</th><th scope="col">Contacto</th><th scope="col">Pedidos</th><th scope="col">Ha gastado</th><th scope="col">Último pedido</th><th scope="col">Datos</th></tr></thead>
+  <tbody>
+    {% for customer in customers %}
+    <tr>
+      <td>{{ customer.name }}{% if customer.has_account %}<br><em>Con cuenta</em>{% endif %}</td>
+      <td><a href="mailto:{{ customer.email }}">{{ customer.email }}</a><br>{{ customer.phone }}</td>
+      <td>{{ customer.orders }}</td>
+      <td>{{ customer.spent_cents|usd }}</td>
+      <td>{{ customer.last_at|momento }}</td>
+      <td><form method="post" action="/admin/clientes/borrar"><input type="hidden" name="email" value="{{ customer.email }}"><button data-confirmar="¿Borrar el nombre, correo y teléfono de sus pedidos y citas terminados? No se puede deshacer.">Borrar datos</button></form></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table></div>{% endif %}
+{% endblock %}

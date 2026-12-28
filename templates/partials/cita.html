@@ -1,0 +1,19 @@
+<form class="agenda" data-agenda novalidate>
+  <fieldset class="agenda__servicios"><legend>Qué necesitas</legend>
+    {% for service in services %}<label class="opcion"><input type="radio" name="service" value="{{ service.slug }}"{% if loop.first %} checked{% endif %}><span><strong>{{ service.name }}</strong> {{ service.minutes }} min, {% if service.price_cents == 0 %}sin costo{% else %}{{ service.price_cents|usd }}{% endif %}</span></label>{% endfor %}
+  </fieldset>
+  <div class="agenda__cuando">
+    <div class="mes" data-mes aria-label="Elige un día" role="group"></div>
+    <fieldset class="horas"><legend data-dia-elegido>Elige un día</legend><div data-horas></div><p class="campo__error" data-error="time" role="alert"></p></fieldset>
+  </div>
+  <div class="agenda__datos">
+    <label class="campo">Nombre <input name="name" autocomplete="name" maxlength="80" required><span class="campo__error" data-error="name"></span></label>
+    <label class="campo">Correo <input name="email" type="email" autocomplete="email" maxlength="254" required><span class="campo__error" data-error="email"></span></label>
+    <label class="campo">Teléfono <input name="phone" type="tel" autocomplete="tel" maxlength="24" required><span class="campo__error" data-error="phone"></span></label>
+    <label class="campo">Qué te gustaría probarte <textarea name="notes" rows="2" maxlength="400"></textarea><span class="campo__error" data-error="notes"></span></label>
+    <label class="trampa" aria-hidden="true">No llenes esto <input name="website" tabindex="-1" autocomplete="off"></label>
+    <label class="acepto"><input type="checkbox" name="accept" value="1"><span>Guarden mis datos para esta cita. <a href="/privacidad">Cómo los cuidamos</a></span></label><span class="campo__error" data-error="accept"></span>
+    <button class="boton boton--ancho" data-iman>Reservar cita</button>
+    <p class="mensaje" role="alert" data-mensaje></p>
+  </div>
+</form>

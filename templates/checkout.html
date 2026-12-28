@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="compra" data-tinte="lino" data-tela="lino">
+  <h1 data-hila>Tu compra</h1>
+  <form class="compra__formulario" data-compra novalidate>
+    <section aria-labelledby="quien"><h2 id="quien">Quién recibe</h2>
+      <label class="campo">Nombre <input name="name" autocomplete="name" maxlength="80" required><span class="campo__error" data-error="name"></span></label>
+      <label class="campo">Correo <input name="email" type="email" autocomplete="email" maxlength="254" required><span class="campo__error" data-error="email"></span></label>
+      <label class="campo">Teléfono <input name="phone" type="tel" autocomplete="tel" maxlength="24" required><span class="campo__error" data-error="phone"></span></label>
+    </section>
+    <fieldset><legend>Cómo te llega</legend>
+      {% for delivery in deliveries %}<label class="opcion"><input type="radio" name="delivery" value="{{ delivery.slug }}"{% if delivery.needs_address %} data-direccion{% endif %}{% if !delivery.pay_on_arrival %} data-antes{% endif %}{% if loop.first %} checked{% endif %}><span><strong>{{ delivery.name }}</strong> {{ delivery.description }}</span><span class="opcion__precio">{% if delivery.price_cents == 0 %}Gratis{% else %}{{ delivery.price_cents|usd }}{% if delivery.free_from_cents > 0 %}<small>gratis desde {{ delivery.free_from_cents|usd }}</small>{% endif %}{% endif %}</span></label>{% endfor %}
+      <div class="compra__direccion" data-direccion hidden>
+        <label class="campo">Dirección <input name="address" autocomplete="street-address" maxlength="200" placeholder="De la catedral, dos cuadras al lago"><span class="campo__error" data-error="address"></span></label>
+        <label class="campo">Ciudad <input name="city" autocomplete="address-level2" maxlength="80"><span class="campo__error" data-error="city"></span></label>
+      </div>
+      <label class="campo">Algo que debamos saber <textarea name="notes" rows="2" maxlength="400"></textarea><span class="campo__error" data-error="notes"></span></label>
+    </fieldset>
+    <fieldset><legend>Cómo pagas</legend>
+      {% for way in ways %}<label class="opcion"><input type="radio" name="method" value="{{ way.name }}"{% if loop.first %} checked{% endif %}><span><strong>{{ way.title }}</strong> {{ way.note }}</span></label>{% endfor %}
+    </fieldset>
+    <label class="trampa" aria-hidden="true">No llenes esto <input name="website" tabindex="-1" autocomplete="off"></label>
+    <label class="acepto"><input type="checkbox" name="accept" value="1"><span>Acepto las condiciones de compra y el uso de mis datos para este pedido. <a href="/privacidad">Leerlas</a></span></label><span class="campo__error" data-error="accept"></span>
+    <button class="boton boton--ancho" data-iman data-hacer>Hacer pedido</button>
+    <p class="mensaje" role="alert" data-mensaje></p>
+  </form>
+  <aside class="recibo" aria-label="Resumen de tu compra">
+    <h2>En tu bolsa</h2>
+    <ul class="lineas" data-lineas-compra></ul>
+    <form class="cupon" data-cupon><label class="campo">Cupón <input name="coupon" maxlength="30" autocomplete="off" autocapitalize="characters"></label><button class="boton boton--hilo">Aplicar</button><p class="campo__error" role="alert" data-cupon-error></p></form>
+    <dl class="cuentas" data-cuentas aria-live="polite"></dl>
+  </aside>
+  <div class="compra__vacia" data-compra-vacia hidden><p>Tu bolsa está vacía. Elige algo que quieras tocar.</p><a class="boton" href="/coleccion">Ver la colección</a></div>
+</div>
+{% endblock %}

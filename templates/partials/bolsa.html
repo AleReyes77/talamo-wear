@@ -1,0 +1,12 @@
+<dialog class="bolsa" id="bolsa" aria-labelledby="bolsa-titulo">
+  <div class="bolsa__hoja">
+    <header><h2 id="bolsa-titulo">Tu bolsa</h2><form method="dialog"><button class="cerrar">Cerrar</button></form></header>
+    <div class="bolsa__vacia" data-bolsa-vacia hidden><p>Todavía no has elegido nada.</p><a class="boton" href="/coleccion">Ver la colección</a></div>
+    <ul class="lineas" data-lineas></ul>
+    <footer data-bolsa-pie hidden>
+      <p class="bolsa__total"><span>Prendas</span> <strong data-bolsa-total></strong></p>
+      <p class="bolsa__nota">El envío se calcula en el siguiente paso.</p>
+      <a class="boton boton--ancho" href="/pagar" data-iman>Comprar</a>
+    </footer>
+  </div>
+</dialog>

@@ -1,0 +1,17 @@
+<footer class="pie" data-tinte="cochinilla" data-tela="terciopelo">
+  <div class="pie__datos">
+    <p class="pie__hoy">{{ shell.today }}</p>
+    <address>Calle La Calzada<br>Granada, Nicaragua</address>
+    <p>Lunes a viernes, de 9 a 18<br>Sábados, de 9 a 15</p>
+    <p><a href="mailto:{{ shell.contact.email }}">{{ shell.contact.email }}</a>{% if !shell.contact.phone.is_empty() %}<br><a href="tel:{{ shell.contact.phone.replace(' ', "") }}">{{ shell.contact.phone }}</a>{% endif %}</p>
+    <nav aria-label="Pie de página">
+      <a href="/coleccion">Colección</a>
+      <a href="/#cita">Reservar una cita</a>
+      <a href="/cuenta">Tu cuenta</a>
+      <a href="/privacidad">Privacidad</a>
+      {% for (name, url) in shell.socials() %}<a href="{{ url }}" rel="noopener" target="_blank">{{ name }}</a>{% endfor %}
+    </nav>
+  </div>
+  <p class="pie__marca" data-hila>Tálamo</p>
+  <p class="pie__fin">Tienda de demostración. Fotos, telas y modelo 3D con licencia libre.</p>
+</footer>

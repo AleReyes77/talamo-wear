@@ -1,0 +1,15 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ resource.title }}{% endblock %}
+{% block content %}
+<header class="panel__cabeza"><div><h1>{{ resource.title }}</h1><p>{{ resource.about }}</p></div>{% if resource.can_add %}<a class="boton" href="/admin/tablas/{{ resource.table }}/nueva">Agregar {{ resource.singular }}</a>{% endif %}</header>
+{% if saved %}<p role="status" class="panel__aviso">Cambios guardados.</p>{% endif %}
+{% if rows.is_empty() %}<p>Todavía no hay nada aquí.</p>{% else %}
+<div class="tabla"><table>
+  <thead><tr>{% for name in resource.summary %}<th scope="col">{{ resource.label(name) }}</th>{% endfor %}<th scope="col">Editar</th></tr></thead>
+  <tbody>
+    {% for (id, row) in rows %}
+    <tr>{% for name in resource.summary %}<td>{{ self.cell(row, name) }}</td>{% endfor %}<td><a href="/admin/tablas/{{ resource.table }}/{{ id }}">Editar</a></td></tr>
+    {% endfor %}
+  </tbody>
+</table></div>{% endif %}
+{% endblock %}

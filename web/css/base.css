@@ -1,0 +1,152 @@
+@font-face { font-family: Imbue; src: url("/static/fonts/imbue-latin.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: Imbue; src: url("/static/fonts/imbue-latin-ext.woff2") format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0100-02BA, U+1E00-1E9F, U+20A0-20AB; }
+@font-face { font-family: "Familjen Grotesk"; src: url("/static/fonts/familjen-latin.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: "Familjen Grotesk"; src: url("/static/fonts/familjen-latin-ext.woff2") format("woff2"); font-weight: 400 700; font-display: swap; unicode-range: U+0100-02BA, U+1E00-1E9F, U+20A0-20AB; }
+
+@property --p { syntax: "<number>"; inherits: false; initial-value: 1; }
+@property --lleno { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+
+:root {
+  --anil: #10162a; --anilvivo: #2a3d86; --nogal: #2e1d14; --cochinilla: #5b1022; --lino: #d3c9b3; --papel: #f3ecdc;
+  --oro: #c8a24a; --oro-claro: #e8cd8b; --claro: #f1e9d8; --tinta: #171c33;
+  --lado: clamp(1.15rem, 4.4vw, 5rem);
+  --aire: clamp(8rem, 17vw, 17rem);
+  --sale: cubic-bezier(.16, 1, .3, 1);
+  --cruza: cubic-bezier(.76, 0, .24, 1);
+  --texto: var(--claro); --hebra: var(--oro-claro);
+}
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; }
+[hidden] { display: none !important; }
+html { overflow-x: clip; background: var(--anil); -webkit-text-size-adjust: 100%; scrollbar-color: var(--oro) var(--anil); scrollbar-width: thin; }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: clip; }
+body { font: 400 1.0625rem/1.55 "Familjen Grotesk", "Segoe UI", system-ui, sans-serif; color: var(--claro); overflow-x: clip; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, .marca, .pie__marca { font-family: Imbue, "Bodoni MT", Didot, serif; font-weight: 500; font-optical-sizing: auto; line-height: .88; letter-spacing: -.022em; text-wrap: balance; }
+h1 { font-size: clamp(3.9rem, 11.5vw, 13rem); }
+h2 { font-size: clamp(3.3rem, 9vw, 10.5rem); }
+p { max-width: 38em; text-wrap: pretty; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .22em; }
+ul, ol { list-style: none; padding: 0; }
+img, video { display: block; max-width: 100%; height: auto; }
+button, input, textarea, select { font: inherit; color: inherit; letter-spacing: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; }
+fieldset { border: 0; padding: 0; min-width: 0; }
+legend { padding: 0; }
+address { font-style: normal; }
+::selection { background: var(--oro); color: var(--anil); }
+:focus-visible { outline: 2px solid var(--oro); outline-offset: 4px; border-radius: 2px; }
+[data-tinte="lino"] :focus-visible, [data-tinte="saten"] :focus-visible { outline-color: var(--anilvivo); }
+main:focus, section:focus { outline: none; }
+.con-aguja, .con-aguja * { cursor: none !important; }
+.con-aguja :is(input:not([type="radio"], [type="checkbox"]), textarea) { cursor: text !important; }
+.con-aguja .lugar__mapa * { cursor: grab !important; }
+
+.solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.saltar { position: fixed; z-index: 100; top: .6rem; left: .6rem; padding: .7rem 1.1rem; background: var(--oro); color: var(--anil); transform: translateY(-200%); }
+.saltar:focus { transform: none; }
+
+/* La tela va detrás de todo. Si no hay WebGL, cada sección lleva su color plano. */
+.tela { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; display: none; }
+.con-tela .tela { display: block; }
+@media (hover: none) { .tela { height: 100lvh; } }
+[data-tinte] { position: relative; color: var(--texto); }
+[data-tinte="lino"], [data-tinte="saten"] { --texto: var(--tinta); --hebra: var(--anilvivo); }
+html:not(.con-tela) {
+  [data-tinte] { background: var(--anil); }
+  [data-tinte="lino"] { background: var(--lino); }
+  [data-tinte="nogal"], [data-tinte="ante"], [data-tinte="espiga"] { background: var(--nogal); }
+  [data-tinte="cochinilla"], [data-tinte="terciopelo"] { background: var(--cochinilla); }
+  [data-tinte="anilvivo"], [data-tinte="mezclilla"] { background: var(--anilvivo); }
+  [data-tinte="saten"] { background: #a8843c; }
+}
+
+/* Con hilos, la foto de la página es solo el marco: la que se ve está tejida en la tela. */
+.con-hilos [data-teje]:not(.lisa) > :is(img, video), .con-hilos .en-tela > :is(img, video), .con-hilos [data-paso]:not(.lisa) > :is(img, video) { opacity: 0; }
+
+/* Lo demás se teje con una máscara: los hilos se ensanchan hasta cerrar el hueco. */
+.con-gestos :is([data-entra], [data-urde]) {
+  --p: 0; transition: --p 1.05s var(--cruza);
+  mask-image: repeating-linear-gradient(0deg, #000 0 calc(var(--p) * 9px), #0000 calc(var(--p) * 9px) 9px);
+}
+.con-gestos [data-urde] { mask-image: repeating-linear-gradient(0deg, #000 0 calc(var(--p) * 7px), #0000 calc(var(--p) * 7px) 7px), repeating-linear-gradient(90deg, #000 0 calc(var(--p) * var(--p) * 7px), #0000 calc(var(--p) * var(--p) * 7px) 7px); }
+.con-gestos :is([data-entra], [data-urde]).tejido { --p: 1; }
+.con-gestos .cosido { mask-image: none !important; }
+
+/* Títulos que se cruzan como la trama. */
+.hila { position: relative; display: block; }
+.hila__base { display: block; opacity: 0; }
+.hila__hebra { position: absolute; inset: 0; display: block; will-change: transform; }
+.hila.entera > .hila__base { opacity: 1; }
+.hila.entera > .hila__hebra { display: none; }
+
+.boton {
+  --fondo: var(--oro); --letra: var(--anil); --pasa: var(--claro);
+  position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 3.5rem; padding: .8rem 1.9rem; text-align: center;
+  font-weight: 600; text-decoration: none; color: var(--letra); isolation: isolate; border-radius: 3px;
+  background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), var(--pasa) var(--lleno), var(--fondo) calc(var(--lleno) + .5%)); transition: --lleno .7s var(--sale);
+}
+.boton::after { content: ""; position: absolute; inset: 5px; border: 1px dashed currentColor; border-radius: 2px; opacity: .55; pointer-events: none; }
+.boton:is(:hover, :focus-visible) { --lleno: 120%; }
+.boton:active { translate: 0 2px; }
+.boton:disabled { filter: grayscale(.8); opacity: .6; cursor: default; }
+.boton--hilo { --fondo: transparent; --letra: var(--texto); --pasa: var(--texto); }
+.boton--hilo:is(:hover, :focus-visible) { color: var(--anil); }
+:is([data-tinte="lino"], [data-tinte="saten"]) .boton:not(.boton--hilo) { --fondo: var(--anilvivo); --letra: var(--claro); --pasa: var(--anil); }
+:is([data-tinte="lino"], [data-tinte="saten"]) .boton--hilo:is(:hover, :focus-visible) { color: var(--claro); }
+.boton--ancho { width: 100%; }
+.botones { display: flex; flex-wrap: wrap; gap: .8rem; max-width: none; }
+.hilo { text-decoration: underline dashed 1px; text-underline-offset: .28em; }
+.hilo:hover { text-decoration-style: solid; }
+
+.campo { display: grid; gap: .15rem; font-weight: 600; }
+.campo :is(input, textarea) { width: 100%; padding: .6rem 0 .55rem; font-weight: 400; font-size: 1.15rem; background: none; border: 0; border-bottom: 1px solid color-mix(in srgb, currentColor 55%, transparent); border-radius: 0; background: linear-gradient(var(--hebra), var(--hebra)) 0 100% / 0 2px no-repeat; transition: background-size .6s var(--sale); }
+.campo :is(input, textarea):focus { outline: none; background-size: 100% 2px; }
+.campo :is(input, textarea)[aria-invalid] { border-color: #a01533; background: linear-gradient(#a01533, #a01533) 0 100% / 100% 2px no-repeat; }
+.campo textarea { resize: vertical; min-height: 3.4rem; }
+.campo ::placeholder { color: inherit; opacity: .5; }
+.campo__error, .mensaje { color: #93112f; font-size: .98rem; font-weight: 600; font-style: normal; }
+:is([data-tinte="anil"], [data-tinte="nogal"], [data-tinte="cochinilla"], [data-tinte="anilvivo"]) :is(.campo__error, .mensaje) { color: #ffb9b0; }
+.campo__error:empty, .mensaje:empty { display: none; }
+.campo__ayuda { font-size: .95rem; opacity: .85; }
+.trampa { position: absolute; left: -999rem; }
+.acepto { display: grid; grid-template-columns: auto 1fr; gap: .7rem; align-items: start; font-size: .98rem; cursor: pointer; }
+.acepto input { appearance: none; width: 1.35rem; height: 1.35rem; margin-top: .1rem; border: 1.5px solid currentColor; border-radius: 2px; background: linear-gradient(45deg, transparent 44%, currentColor 45% 55%, transparent 56%), linear-gradient(-45deg, transparent 44%, currentColor 45% 55%, transparent 56%); background-size: 0 0; background-position: center; background-repeat: no-repeat; transition: background-size .3s var(--sale); }
+.acepto input:checked { background-size: 78% 78%; }
+
+/* Opciones de una lista: la elegida queda cosida. */
+.opcion { position: relative; display: grid; grid-template-columns: auto 1fr auto; gap: .9rem; align-items: start; padding: .95rem 0; cursor: pointer; border-bottom: 1px dashed color-mix(in srgb, currentColor 40%, transparent); }
+.opcion input { appearance: none; width: 1.35rem; height: 1.35rem; margin-top: .12rem; border-radius: 50%; border: 1.5px solid currentColor; background: radial-gradient(circle, var(--hebra) 0 100%) center / 0 0 no-repeat; transition: background-size .35s var(--sale); }
+.opcion input:checked { background-size: 100% 100%; box-shadow: inset 0 0 0 3px var(--papel); }
+.opcion input:disabled ~ * { opacity: .45; }
+.opcion strong { display: block; }
+.opcion__precio { text-align: right; font-weight: 600; }
+.opcion__precio small { display: block; font-weight: 400; }
+
+.tallas > div, .tallas, .colores { display: flex; flex-wrap: wrap; gap: .45rem; }
+.tallas legend, .colores legend { float: left; width: 100%; margin-bottom: .4rem; font-weight: 600; }
+.tallas input, .colores input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+:is(.tallas, .colores) label > span, .tallas > button { display: grid; place-items: center; min-width: 2.9rem; min-height: 2.75rem; padding: 0 .75rem; border: 1px solid color-mix(in srgb, currentColor 55%, transparent); border-radius: 3px; cursor: pointer; font-weight: 600; transition: background-color .25s, color .25s, translate .4s var(--sale); }
+:is(.tallas, .colores) label:hover > span, .tallas > button:hover { translate: 0 -3px; border-color: currentColor; }
+:is(.tallas, .colores) input:checked + span, .tallas > button:is(:hover, :active) { background: var(--texto); color: var(--anil); }
+:is([data-tinte="lino"], [data-tinte="saten"]) :is(.tallas input:checked + span, .colores input:checked + span, .tallas > button:is(:hover, :active)) { color: var(--claro); }
+:is(.tallas, .colores) input:focus-visible + span { outline: 2px solid var(--hebra); outline-offset: 3px; }
+:is(.tallas input:disabled + span, .tallas > button:disabled) { background: linear-gradient(to top right, transparent 48.5%, currentColor 49% 51%, transparent 51.5%) !important; color: inherit !important; opacity: .42; cursor: default; translate: none; }
+
+.precio { font-weight: 600; }
+.precio s { font-weight: 400; opacity: .7; }
+.precio em { font-style: normal; font-weight: 400; }
+.queda { min-height: 1.6em; }
+
+dialog { color: var(--claro); border: 0; padding: 0; max-width: none; max-height: none; }
+dialog::backdrop { background: #070a16b3; }
+.cerrar { min-height: 2.9rem; padding: 0 .4rem; font-weight: 600; text-decoration: underline dashed 1px; text-underline-offset: .3em; }
+
+@media (max-width: 700px) {
+  body { font-size: 1.03rem; }
+  :root { --aire: 8.5rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

@@ -1,0 +1,49 @@
+/* Panel: herramienta de trabajo. Sin escena, claro y denso. */
+.panel { --tinta: #171c33; background: #efe9db; color: #171c33; font-size: 1.05rem; color-scheme: light; display: grid; grid-template-columns: 14rem minmax(0, 1fr); min-height: 100dvh; }
+.panel h1 { font-size: clamp(1.8rem, 3vw, 2.8rem); font-weight: 700; }
+.panel h2 { font-size: 1.5rem; margin: 2.4rem 0 0.9rem; }
+.panel__menu { position: sticky; top: 0; height: 100dvh; overflow-y: auto; padding: 1.4rem 1.2rem; background: var(--anil); color: var(--claro); }
+.panel__menu nav { display: grid; margin-top: 2rem; }
+.panel__menu :is(nav a, button) { min-height: 2.6rem; display: flex; align-items: center; padding: 0 0.7rem; text-decoration: none; border-radius: 0.4rem; text-align: left; }
+.panel__menu :is(a, button):hover { background: #f1e9d822; }
+.panel__menu [aria-current] { background: var(--oro); color: var(--anil); font-weight: 650; }
+.panel__menu button { margin-top: 1.4rem; }
+.panel main { padding: 2rem clamp(1rem, 3vw, 3rem) 5rem; }
+.panel__cabeza { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem 2rem; margin-bottom: 1.6rem; }
+.panel__cabeza :is(nav, form) { display: flex; flex-wrap: wrap; align-items: end; gap: 0.6rem 1.1rem; }
+.panel__resumen { font-size: 1.25rem; max-width: none; }
+.panel__resumen strong { font: 750 1.5em/1 Imbue, serif; }
+.panel__aviso { padding: 0.8rem 1rem; background: #c8a24a40; max-width: none; margin: 1rem 0; }
+.panel :is(input, select, textarea):not([type="checkbox"]) { min-height: 2.6rem; padding: 0.4rem 0.7rem; background: #fff !important; border: 1px solid #171c338c !important; border-radius: 0.35rem !important; }
+.panel :is(td, .panel__cabeza form, .panel__galeria) button { min-height: 2.5rem; padding: 0 0.8rem; border-radius: 0.35rem; background: #171c3314; font-weight: 600; }
+.panel :is(td, .panel__cabeza form, .panel__galeria) button:hover { background: var(--anil); color: var(--claro); }
+.panel .campo__error { color: #93112f; }
+.tabla { overflow-x: auto; margin-top: 1.2rem; }
+.tabla table { width: 100%; border-collapse: collapse; }
+.tabla th { text-align: left; font-weight: 650; padding: 0.5rem 0.8rem; border-bottom: 2px solid #171c33; }
+.tabla td { vertical-align: top; padding: 0.8rem; border-bottom: 1px solid #171c3333; line-height: 1.4; }
+.tabla tr:is([data-estado="cancelada"], [data-estado="no_vino"]) { opacity: 0.6; }
+.estados { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.existencias { display: grid; gap: 0.6rem; }
+.existencias li { display: grid; grid-template-columns: 13rem minmax(6rem, 18rem) 1fr; gap: 1rem; align-items: center; }
+.existencias meter { width: 100%; height: 1.1rem; }
+.editar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.3rem 1.6rem; max-width: 56rem; align-items: start; }
+.editar__campo:has(textarea) { grid-column: 1 / -1; }
+.editar__campo label:not(.acepto), .subir label { display: grid; gap: 0.35rem; font-weight: 600; }
+.editar__campo :is(input:not([type="checkbox"]), select, textarea), .subir input { width: 100%; font-weight: 400; }
+.editar .boton { justify-self: start; grid-column: 1 / -1; }
+.editar + form { margin-top: 3rem; }
+.subir { display: grid; grid-template-columns: 1fr 1.4fr auto; gap: 1rem; align-items: end; margin-bottom: 2rem; }
+.panel__galeria { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 1.6rem 1.2rem; }
+.panel__galeria :is(img, video) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.panel__galeria p { margin: 0.5rem 0; font-size: 1rem; }
+.panel__galeria form { display: inline-block; }
+.panel__galeria [data-oculta] :is(img, video) { opacity: 0.35; }
+@media (max-width: 60rem) {
+  .panel { display: block; }
+  .panel__menu { position: static; height: auto; }
+  .panel__menu nav { grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); margin-top: 1rem; }
+  .panel__menu button { margin-top: 0; }
+  .editar { grid-template-columns: 1fr; }
+  .existencias li, .subir { grid-template-columns: 1fr; gap: 0.3rem; }
+}

@@ -1,0 +1,35 @@
+{% extends "admin/base.html" %}
+{% block title %}Pedido {{ order.code }}{% endblock %}
+{% block content %}
+<header class="panel__cabeza"><div><h1>Pedido {{ order.code }}</h1><p>{{ order.created_at|momento }}. {{ order.status|estado }}. {{ order.payment|estado }}.</p></div><a href="/admin/pedidos">Volver a la lista</a></header>
+<div class="ficha">
+  <section><h2>Prendas</h2>
+    <ul class="ficha__lista">{% for item in items %}<li><img src="/static/img/{{ item.image }}-480.webp" alt="" width="72" height="90"><div><strong>{{ item.name }}</strong><br>{{ item.color }}, talla {{ item.size }}{% if !item.initials.is_empty() %}<br>Bordar {{ item.initials }}{% endif %}</div><span>{{ item.quantity }} × {{ item.unit_cents|usd }}</span></li>{% endfor %}</ul>
+    <dl class="cuentas"><div><dt>Prendas</dt><dd>{{ order.subtotal_cents|usd }}</dd></div>{% if order.discount_cents > 0 %}<div><dt>Cupón {{ order.coupon }}</dt><dd>{{ order.discount_cents|usd }} menos</dd></div>{% endif %}<div><dt>{{ order.delivery }}</dt><dd>{{ order.shipping_cents|usd }}</dd></div><div><dt>Total</dt><dd>{{ order.total_cents|usd }}</dd></div></dl>
+  </section>
+  <section><h2>Quién compra</h2>
+    <p>{{ order.name }}<br><a href="tel:{{ order.phone.replace(' ', "") }}">{{ order.phone }}</a><br><a href="mailto:{{ order.email }}">{{ order.email }}</a></p>
+    <p>{% if order.address.is_empty() %}Recoge en el taller.{% else %}{{ order.address }}<br>{{ order.city }}{% endif %}</p>
+    {% if !order.notes.is_empty() %}<p><em>{{ order.notes }}</em></p>{% endif %}
+    <h2>Siguiente paso</h2>
+    <form method="post" action="/admin/pedidos/{{ order.code }}/estado" class="estados">
+      {% if order.payment == "por_verificar" && order.status == "pendiente" %}<button name="status" value="transferencia">Ya llegó la transferencia</button>{% endif %}
+      {% if order.status == "confirmado" %}<button name="status" value="preparando">Empezar a preparar</button>{% endif %}
+      {% if order.status == "confirmado" || order.status == "preparando" %}<button name="status" value="enviado">{% if order.address.is_empty() %}Listo para recoger{% else %}Enviado{% endif %}</button>{% endif %}
+      {% if order.status == "enviado" || order.status == "preparando" %}<button name="status" value="entregado">Entregado</button>{% endif %}
+      {% if order.payment == "por_devolver" %}<button name="status" value="devuelto" data-confirmar="¿Ya devolviste el dinero por fuera del sitio?">Ya devolví el dinero</button>{% endif %}
+      {% if order.status == "pendiente" || order.status == "confirmado" || order.status == "preparando" %}<button name="status" value="cancelado" data-confirmar="¿Cancelar el pedido de {{ order.name }}?{% if order.payment == "pagado" %} Se le devuelve el pago.{% endif %}">Cancelar pedido</button>{% endif %}
+    </form>
+  </section>
+  <section><h2>Cobros</h2>
+    <p>Paga con {{ order.method|forma }}.</p>
+    {% if payments.is_empty() %}<p>No hay cobros en línea.</p>{% else %}
+    <div class="tabla"><table><thead><tr><th scope="col">Cuándo</th><th scope="col">Con</th><th scope="col">Monto</th><th scope="col">Devuelto</th><th scope="col">Estado</th></tr></thead><tbody>
+      {% for payment in payments %}<tr><td>{{ payment.created_at|momento }}</td><td>{{ payment.provider|forma }}<br><small>{{ payment.reference }}</small></td><td>{{ payment.amount_cents|usd }}</td><td>{{ payment.refunded_cents|usd }}</td><td>{{ payment.status|estado }}</td></tr>{% endfor %}
+    </tbody></table></div>{% endif %}
+    {% if refundable > 0 %}
+    <form method="post" action="/admin/pedidos/{{ order.code }}/devolver" class="devolver"><label>Devolver en dólares <input name="amount" inputmode="decimal" required placeholder="{{ refundable|usd }}"></label> <button data-confirmar="¿Devolver ese monto? No se puede deshacer.">Devolver</button></form>
+    <p class="campo__ayuda">Hasta {{ refundable|usd }}. El dinero vuelve a la misma tarjeta o cuenta con que se pagó.</p>{% endif %}
+  </section>
+</div>
+{% endblock %}

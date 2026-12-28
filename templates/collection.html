@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="coleccion coleccion--entera" data-tinte="lino" data-tela="lino" data-coleccion="0" data-elegida="{{ chosen }}">
+  <header class="coleccion__cabeza">
+    <h1 data-hila>La colección</h1>
+    <p data-entra>{{ pieces.len() }} prendas. Las tallas que ves son las que quedan en este momento.</p>
+    <nav class="filtros" aria-label="Filtrar por tipo de prenda">
+      <a href="/coleccion" data-filtro=""{% if chosen.is_empty() %} aria-current="true"{% endif %}>Todo</a>
+      {% for (key, title) in categories %}<a href="/coleccion?categoria={{ key }}" data-filtro="{{ key }}"{% if chosen == *key %} aria-current="true"{% endif %}>{{ title }}</a>{% endfor %}
+    </nav>
+  </header>
+  <div class="perchero" data-perchero>{% for piece in pieces %}{% include "partials/prenda.html" %}{% endfor %}</div>
+</section>
+{% endblock %}

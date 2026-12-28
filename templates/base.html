@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es-NI">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{{ shell.title }}</title>
+  <meta name="description" content="{{ shell.description }}">
+  <meta name="theme-color" content="#10162a">
+  {% if shell.indexed %}
+  <link rel="canonical" href="{{ shell.url }}">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_NI">
+  <meta property="og:site_name" content="Tálamo Wear">
+  <meta property="og:title" content="{{ shell.title }}">
+  <meta property="og:description" content="{{ shell.description }}">
+  <meta property="og:url" content="{{ shell.url }}">
+  <meta property="og:image" content="{{ shell.image }}">
+  <meta name="twitter:card" content="summary_large_image">
+  {% else %}
+  <meta name="robots" content="noindex">
+  {% endif %}
+  <link rel="icon" href="/static/img/icono.webp" type="image/webp">
+  <link rel="apple-touch-icon" href="/static/img/icono-180.png">
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  <link rel="preload" href="/static/fonts/imbue-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/static/fonts/familjen-latin.woff2" as="font" type="font/woff2" crossorigin>
+  {% block preload %}{% endblock %}
+  <link rel="stylesheet" href="{{ shell.css }}">
+  <script type="module" src="{{ shell.js }}"></script>
+  {% if let Some(structured) = shell.structured %}<script type="application/ld+json">{{ structured|safe }}</script>{% endif %}
+</head>
+<body data-pagina="{{ shell.page }}">
+  <a class="saltar" href="#contenido">Ir al contenido</a>
+  <div class="telar" data-telar aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <canvas class="tela" data-tela-fondo aria-hidden="true"></canvas>
+  <header class="barra">
+    <a class="marca" href="/" aria-label="Tálamo Wear, inicio">T<span class="marca__a">a</span>lamo</a>
+    <nav class="barra__nav" aria-label="Principal">
+      <a href="/coleccion">Colección</a>
+      <a href="/#taller">Taller</a>
+      <a href="/#telas">Telas</a>
+      <a href="/#cita">Citas</a>
+    </nav>
+    <div class="barra__fin">
+      <button class="barra__sonido" type="button" data-sonido aria-pressed="false" hidden>Oír el telar</button>
+      <a class="barra__cuenta" href="/cuenta">Cuenta</a>
+      <button class="barra__bolsa" type="button" data-abre-bolsa aria-haspopup="dialog">Bolsa <span data-cuenta-bolsa hidden></span></button>
+      <button class="barra__menu" type="button" data-menu aria-haspopup="dialog">Menú</button>
+    </div>
+  </header>
+  <main id="contenido" tabindex="-1">
+    {% block content %}{% endblock %}
+  </main>
+  {% include "partials/pie.html" %}
+  {% include "partials/menu.html" %}
+  {% include "partials/bolsa.html" %}
+  <div class="aviso" role="status" aria-live="polite" data-aviso></div>
+  <svg class="aguja" aria-hidden="true" data-aguja><path class="aguja__hilo"/><g class="aguja__cuerpo"><path d="M0 0 L-26 -2.2 Q-31 -2.4 -32 0 Q-31 2.4 -26 2.2 Z"/><ellipse cx="-27" cy="0" rx="2.6" ry=".9"/></g></svg>
+</body>
+</html>

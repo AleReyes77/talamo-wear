@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="pedido" data-tinte="lino" data-tela="lino">
+  <header>
+    <h1 data-hila>{% if visit.status == "cancelada" %}Cita cancelada{% else if visit.status == "atendida" %}Gracias por venir{% else %}Te esperamos{% endif %}</h1>
+    <p>{% if visit.status == "cancelada" %}Tu lugar quedó libre para alguien más. <a class="hilo" href="/#cita">Reservar otra</a>{% else %}El {{ visit.date|fecha }} a las {{ visit.start|hora }}, en {{ address }}.{% endif %}</p>
+  </header>
+  <div class="pedido__cuerpo">
+    <section class="recibo recibo--etiqueta"><h2>{{ visit.service }}</h2>
+      <dl class="cuentas"><div><dt>Día</dt><dd>{{ visit.date|fecha }}</dd></div><div><dt>Hora</dt><dd>De {{ visit.start|hora }} a {{ visit.end|hora }}</dd></div><div><dt>A nombre de</dt><dd>{{ visit.name }}</dd></div><div><dt>Precio</dt><dd>{% if visit.price_cents == 0 %}Sin costo{% else %}{{ visit.price_cents|usd }}, se paga en el taller{% endif %}</dd></div><div><dt>Código</dt><dd>{{ visit.code }}</dd></div></dl>
+    </section>
+    {% if visit.can_be_cancelled() %}<section class="pedido__datos">
+      <p class="botones"><a class="boton" href="/cita/{{ visit.code }}/calendario.ics">Guardar en mi calendario</a></p>
+      <form method="post" action="/cita/{{ visit.code }}/cancelar"><button class="boton boton--hilo" data-confirmar="¿Cancelar la cita?">Cancelar cita</button></form>
+      <p>Si no puedes venir, cancela aquí mismo: alguien más quiere ese probador.</p>
+    </section>{% endif %}
+  </div>
+</div>
+{% endblock %}

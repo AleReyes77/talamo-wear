@@ -1,0 +1,75 @@
+[package]
+name = "talamo-wear"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+description = "Tálamo Wear: tienda de ropa. Axum, SQLite, Redis opcional, pagos con Stripe y PayPal y una tela en WebGL."
+publish = false
+
+[lib]
+name = "talamo_wear"
+
+[dependencies]
+anyhow = "1"
+argon2 = { version = "0.5", features = ["std"] }
+askama = "0.14"
+axum = { version = "0.8", features = ["macros", "multipart"] }
+dotenvy = "0.15"
+futures-util = { version = "0.3", default-features = false }
+governor = "0.10"
+hex = "0.4"
+hmac = "0.12"
+jiff = { version = "0.2", features = ["serde"] }
+lettre = { version = "0.11", default-features = false, features = ["builder", "smtp-transport", "tokio1", "tokio1-rustls-tls"] }
+rand = "0.9"
+redis = { version = "0.32", default-features = false, features = ["tokio-comp", "connection-manager", "script"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "sqlite", "migrate", "macros"] }
+subtle = "2"
+thiserror = "2"
+tokio = { version = "1", features = ["fs", "macros", "net", "rt-multi-thread", "signal", "sync", "time"] }
+tokio-stream = { version = "0.1", features = ["sync"] }
+tower = { version = "0.5", features = ["util"] }
+tower-http = { version = "0.6", features = ["catch-panic", "compression-br", "compression-gzip", "fs", "request-id", "set-header", "timeout", "trace"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+
+[dev-dependencies]
+http-body-util = "0.1"
+
+# En desarrollo solo se optimiza lo que sin eso sería lento: las claves y la base.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package.argon2]
+opt-level = 3
+
+[profile.dev.package.blake2]
+opt-level = 3
+
+[profile.dev.package.libsqlite3-sys]
+opt-level = 2
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true
+
+[lints.rust]
+unsafe_code = "forbid"
+unused_must_use = "deny"
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+unwrap_used = "warn"
+# Los precios van en centavos y se escriben 18_00 para que se lea 18.00.
+inconsistent_digit_grouping = "allow"
+assert_is_empty = "allow"
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+module_name_repetitions = "allow"
+must_use_candidate = "allow"

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="cuenta" data-tinte="lino" data-tela="lino">
+{% if let Some(user) = user %}
+  <h1 data-hila>Hola, {{ user.name.split(' ').next().unwrap_or_default() }}</h1>
+  <section><h2>Tus pedidos</h2>
+    {% if orders.is_empty() %}<p>Aún no tienes pedidos con esta cuenta. <a class="hilo" href="/coleccion">Ver la colección</a></p>{% else %}
+    <ul class="cuenta__lista">{% for order in orders %}<li><a href="/pedido/{{ order.code }}"><strong>{{ order.code }}</strong> <span>{{ order.created_at|momento }}</span> <span>{{ order.status|estado }}</span> <span>{{ order.total_cents|usd }}</span></a></li>{% endfor %}</ul>{% endif %}
+  </section>
+  {% if !visits.is_empty() %}<section><h2>Tus citas</h2><ul class="cuenta__lista">{% for visit in visits %}<li><a href="/cita/{{ visit.code }}"><strong>{{ visit.service }}</strong> <span>{{ visit.date|fecha }}, {{ visit.start|hora }}</span> <span>{{ visit.status|estado }}</span></a></li>{% endfor %}</ul></section>{% endif %}
+  <div class="cuenta__formas">
+    <form data-envia="/api/cuenta/datos" novalidate><h2>Tus datos</h2>
+      <label class="campo">Nombre <input name="name" value="{{ user.name }}" autocomplete="name" maxlength="80"><span class="campo__error" data-error="name"></span></label>
+      <label class="campo">Teléfono <input name="phone" value="{{ user.phone }}" type="tel" autocomplete="tel" maxlength="24"><span class="campo__error" data-error="phone"></span></label>
+      <button class="boton">Guardar datos</button><p class="mensaje" role="status" data-mensaje></p></form>
+    <form data-envia="/api/cuenta/clave" novalidate><h2>Cambiar la clave</h2>
+      <label class="campo">Clave actual <input name="current" type="password" autocomplete="current-password"><span class="campo__error" data-error="current"></span></label>
+      <label class="campo">Clave nueva <input name="next" type="password" autocomplete="new-password"><span class="campo__error" data-error="next"></span></label>
+      <button class="boton">Cambiar clave</button><p class="mensaje" role="status" data-mensaje></p></form>
+  </div>
+  <details class="cuenta__borrar"><summary>Borrar la cuenta</summary><form data-envia="/api/cuenta/borrar" novalidate><p>Se borran tu cuenta y tus datos. Los pedidos terminados quedan sin nombre para la contabilidad.</p><label class="campo">Tu clave <input name="password" type="password" autocomplete="current-password"><span class="campo__error" data-error="password"></span></label><button class="boton boton--hilo" data-confirmar="¿Borrar tu cuenta para siempre?">Borrar cuenta</button><p class="mensaje" role="alert" data-mensaje></p></form></details>
+  <p><button class="hilo" type="button" data-salir>Cerrar sesión</button></p>
+{% else %}
+  <h1 data-hila>{% if for_team %}Entrada del equipo{% else %}Tu cuenta{% endif %}</h1>
+  <div class="cuenta__formas">
+    <form data-envia="/api/cuenta/entrar" novalidate><h2>Entrar</h2>
+      <label class="campo">Correo <input name="email" type="email" autocomplete="email"><span class="campo__error" data-error="email"></span></label>
+      <label class="campo">Clave <input name="password" type="password" autocomplete="current-password"><span class="campo__error" data-error="password"></span></label>
+      <button class="boton">Entrar</button><p class="mensaje" role="alert" data-mensaje></p></form>
+    {% if !for_team %}<form data-envia="/api/cuenta/registro" novalidate><h2>Crear cuenta</h2>
+      <label class="campo">Nombre <input name="name" autocomplete="name" maxlength="80"><span class="campo__error" data-error="name"></span></label>
+      <label class="campo">Correo <input name="email" type="email" autocomplete="email"><span class="campo__error" data-error="email"></span></label>
+      <label class="campo">Teléfono, si quieres <input name="phone" type="tel" autocomplete="tel" maxlength="24"><span class="campo__error" data-error="phone"></span></label>
+      <label class="campo">Clave <input name="password" type="password" autocomplete="new-password"><span class="campo__error" data-error="password"></span></label>
+      <label class="acepto"><input type="checkbox" name="accept" value="1"><span>Guarden mis datos para mi cuenta. <a href="/privacidad">Cómo los cuidamos</a></span></label><span class="campo__error" data-error="accept"></span>
+      <button class="boton">Crear cuenta</button><p class="mensaje" role="alert" data-mensaje></p></form>{% endif %}
+  </div>
+{% endif %}
+</div>
+{% endblock %}

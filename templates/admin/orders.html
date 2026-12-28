@@ -1,0 +1,9 @@
+{% extends "admin/base.html" %}
+{% import "admin/pedidos.html" as m %}
+{% block title %}Pedidos{% endblock %}
+{% block content %}
+<header class="panel__cabeza"><h1>Pedidos</h1>
+  <nav aria-label="Filtrar por estado">{% for (key, title) in states %}<a href="/admin/pedidos?estado={{ key }}"{% if self.is_chosen(key) %} aria-current="page"{% endif %}>{{ title }}</a>{% endfor %}</nav>
+</header>
+{% if rows.is_empty() %}<p>No hay pedidos en este estado.</p>{% else %}{% call m::pedidos(rows) %}{% endif %}
+{% endblock %}

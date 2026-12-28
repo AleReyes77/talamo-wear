@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="pago" data-tinte="anil" data-tela="saten" data-pago="{{ order.code }}" data-forma="{{ order.method }}" data-total="{{ order.total_cents|usd }}" data-hasta="{{ order.hold_until }}">
+  <header class="pago__cabeza"><h1 data-hila>Solo falta el pago</h1><p>Tus prendas están guardadas durante <strong data-reloj>30:00</strong> Después vuelven al perchero.</p></header>
+  <section class="pago__formas" aria-label="Pago">
+    <div class="pago__pestanas" role="radiogroup" aria-label="Forma de pago">
+      {% for way in ways %}<label><input type="radio" name="forma" value="{{ way.name }}"{% if way.name == order.method.as_str() %} checked{% endif %}><span>{{ way.title }}</span></label>{% endfor %}
+    </div>
+    <p class="mensaje" role="alert" data-mensaje>{{ problem }}</p>
+    <div class="pago__zona" data-zona aria-live="polite" aria-busy="true"><p class="pago__espera">Preparando el pago</p></div>
+    <p class="pago__calma">La tarjeta se escribe en el recuadro de la pasarela. Nuestro servidor nunca la ve ni la guarda.</p>
+  </section>
+  <aside class="recibo recibo--etiqueta" aria-label="Tu pedido">
+    <h2>Pedido {{ order.code }}</h2>
+    <ul class="lineas">{% for item in items %}<li class="linea"><img src="/static/img/{{ item.image }}-480.webp" alt="" width="72" height="90"><div><strong>{{ item.name }}</strong><span>{{ item.color }}, talla {{ item.size }}{% if !item.initials.is_empty() %}, bordado {{ item.initials }}{% endif %}</span></div><span>{% if item.quantity > 1 %}{{ item.quantity }} × {% endif %}{{ item.unit_cents|usd }}</span></li>{% endfor %}</ul>
+    <dl class="cuentas"><div><dt>Prendas</dt><dd>{{ order.subtotal_cents|usd }}</dd></div>{% if order.discount_cents > 0 %}<div><dt>Cupón {{ order.coupon }}</dt><dd>{{ order.discount_cents|usd }} menos</dd></div>{% endif %}<div><dt>{{ order.delivery }}</dt><dd>{% if order.shipping_cents == 0 %}Gratis{% else %}{{ order.shipping_cents|usd }}{% endif %}</dd></div><div class="cuentas__total"><dt>Total</dt><dd>{{ order.total_cents|usd }}</dd></div></dl>
+    <form method="post" action="/pedido/{{ order.code }}/cancelar"><button class="hilo" data-confirmar="¿Cancelar el pedido? Las prendas vuelven a la tienda.">Cancelar pedido</button></form>
+  </aside>
+</div>
+{% endblock %}

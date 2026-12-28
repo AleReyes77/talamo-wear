@@ -1,0 +1,30 @@
+{% extends "admin/base.html" %}
+{% import "admin/pedidos.html" as m %}
+{% block title %}Hoy{% endblock %}
+{% block content %}
+<header class="panel__cabeza"><h1>Hoy, {{ date|fecha }}</h1></header>
+<p class="panel__resumen">Hoy se cobraron <strong>{{ day.cents|usd }}</strong> en {{ day.orders }} {% if day.orders == 1 %}pedido{% else %}pedidos{% endif %}. En los últimos treinta días, <strong>{{ month.cents|usd }}</strong> y {{ month.pieces }} {% if month.pieces == 1 %}prenda{% else %}prendas{% endif %}.</p>
+<h2>Pedidos por atender</h2>
+{% if rows.is_empty() %}<p>No hay pedidos esperando.</p>{% else %}{% call m::pedidos(rows) %}{% endif %}
+<h2>Próximas citas</h2>
+{% if visits.is_empty() %}<p>No hay citas apartadas.</p>{% else %}
+<div class="tabla"><table>
+  <thead><tr><th scope="col">Cuándo</th><th scope="col">Quién</th><th scope="col">Servicio</th><th scope="col">Estado</th><th scope="col">Cambiar</th></tr></thead>
+  <tbody>
+    {% for visit in visits %}
+    <tr data-estado="{{ visit.status }}">
+      <td><strong>{{ visit.start|hora }}</strong><br>{{ visit.date|fecha }}</td>
+      <td>{{ visit.name }}<br><a href="tel:{{ visit.phone.replace(' ', "") }}">{{ visit.phone }}</a><br><a href="mailto:{{ visit.email }}">{{ visit.email }}</a></td>
+      <td>{{ visit.service }}{% if !visit.notes.is_empty() %}<br><em>{{ visit.notes }}</em>{% endif %}</td>
+      <td>{{ visit.status|estado }}</td>
+      <td>{% if visit.status == "confirmada" %}<form method="post" action="/admin/citas/{{ visit.code }}/estado" class="estados"><button name="status" value="atendida">Vino</button><button name="status" value="no_vino">No vino</button><button name="status" value="cancelada" data-confirmar="¿Cancelar la cita de {{ visit.name }}?">Cancelar</button></form>{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table></div>{% endif %}
+<h2>Tallas por acabarse</h2>
+{% if low.is_empty() %}<p>Ninguna talla baja de tres piezas.</p>{% else %}
+<ul class="existencias">
+  {% for size in low %}<li><a href="/admin/tablas/variants/{{ size.id }}">{{ size.name }}, {{ size.color }}, {{ size.size }}</a> <span>{% if size.stock == 0 %}Agotada{% else if size.stock == 1 %}Queda 1{% else %}Quedan {{ size.stock }}{% endif %}</span></li>{% endfor %}
+</ul>{% endif %}
+{% endblock %}

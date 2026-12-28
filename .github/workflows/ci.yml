@@ -1,0 +1,109 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  interfaz:
+    name: Interfaz (TypeScript)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+      - name: Dependencias sin vulnerabilidades conocidas
+        run: npm audit --audit-level=high
+
+  servidor:
+    name: Servidor (Rust)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      redis:
+        image: redis:8-alpine
+        ports: ["6379:6379"]
+        options: --health-cmd "redis-cli ping" --health-interval 5s --health-retries 10
+    env:
+      REDIS_TEST_URL: redis://127.0.0.1:6379
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install stable --profile minimal --component clippy,rustfmt && rustup default stable
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            target
+          key: cargo-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets --locked
+      - run: cargo test --locked
+
+  docker:
+    name: Docker con Nginx y Redis
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t talamo-wear .
+      - name: No arranca en producción si falta la clave del panel
+        run: |
+          if docker run --rm -e BASE_URL=https://talamowear.example talamo-wear; then
+            echo "arrancó sin ADMIN_PASSWORD"; exit 1
+          fi
+      - name: Prepara una configuración como la de un servidor
+        run: |
+          {
+            echo "ADMIN_PASSWORD=$(openssl rand -hex 16)"
+            echo "BASE_URL=https://talamowear.example"
+            echo "HTTP_PORT=8080"
+          } >> .env
+      - name: Levanta el sitio completo
+        run: |
+          docker compose up -d --build
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8080/health/ready; then break; fi
+            if [ "$i" = 30 ]; then docker compose logs; exit 1; fi
+            sleep 1
+          done
+      - name: Sirve las páginas, protege el panel y no expone archivos privados
+        run: |
+          revisar() {
+            estado=$(curl -s --path-as-is -o /dev/null -w '%{http_code}' "http://127.0.0.1:8080$1")
+            echo "$1 -> $estado (se esperaba $2)"
+            [ "$estado" = "$2" ]
+          }
+          revisar / 200
+          revisar /coleccion 200
+          revisar /prendas/tobillo 200
+          revisar /privacidad 200
+          revisar /sitemap.xml 200
+          revisar /static/img/compartir.webp 200
+          revisar /static/video/portada.mp4 200
+          revisar "/api/calendario?service=prueba" 200
+          revisar /admin 303
+          revisar /.env 404
+          revisar /data/talamo-wear.db 404
+          app=$(curl -s http://127.0.0.1:8080/ | grep -oE '/[a-z]+/main-[A-Z0-9]+\.js' | head -1)
+          revisar "$app" 200
+      - name: Nginx guarda las fotos y Redis guarda la colección
+        run: |
+          curl -s -o /dev/null http://127.0.0.1:8080/static/img/icono.webp
+          curl -s -D - -o /dev/null http://127.0.0.1:8080/static/img/icono.webp | grep -i "x-cache: HIT"
+          curl -s -D - -o /dev/null -H "Range: bytes=0-99" http://127.0.0.1:8080/static/video/portada.mp4 | grep "206"
+          curl -s -o /dev/null http://127.0.0.1:8080/api/prendas
+          docker compose exec -T redis redis-cli dbsize | grep -v "^0"

@@ -1,0 +1,13 @@
+.git
+.github
+.env
+.vscode
+compose.yaml
+data
+dist
+docs
+nginx
+node_modules
+target
+tests
+vista

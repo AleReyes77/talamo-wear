@@ -1,0 +1,15 @@
+<article class="prenda prenda--{{ piece.product.shape }}" data-prenda="{{ piece.product.slug }}" data-categoria="{{ piece.product.category }}">
+  <a class="prenda__foto" href="/prendas/{{ piece.product.slug }}" data-teje{% if piece.second %} data-segunda="/static/img/{{ piece.product.image }}-2-960.webp"{% endif %} tabindex="-1" aria-hidden="true">
+    <img src="/static/img/{{ piece.product.image }}-960.webp" srcset="/static/img/{{ piece.product.image }}-480.webp 480w, /static/img/{{ piece.product.image }}-960.webp 960w" sizes="(max-width: 700px) 92vw, 45vw" width="960" height="{% if piece.product.shape == "ancho" %}768{% else %}1200{% endif %}" alt="" loading="lazy" decoding="async">
+  </a>
+  <div class="prenda__texto">
+    <h3><a href="/prendas/{{ piece.product.slug }}">{{ piece.product.name }}</a></h3>
+    <p>{{ piece.product.kind }}</p>
+    <p class="precio">{% if piece.is_reduced() %}<s>{{ piece.product.price_cents|usd }}</s> {% endif %}<span data-precio>{{ piece.price_cents|usd }}</span></p>
+    {% if piece.colors().len() == 1 %}
+    <div class="tallas" role="group" aria-label="Agregar {{ piece.product.name }} a la bolsa">
+      {% for variant in piece.variants %}<button type="button" data-agrega="{{ variant.id }}" data-stock="{{ variant.stock }}"{% if variant.stock == 0 %} disabled{% endif %}>{{ variant.size }}</button>{% endfor %}
+    </div>
+    {% else %}<p class="prenda__colores"><a href="/prendas/{{ piece.product.slug }}">{{ piece.colors().len() }} colores</a></p>{% endif %}
+  </div>
+</article>

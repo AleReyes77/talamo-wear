@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="es-NI">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>{% block title %}Panel{% endblock %} | Tálamo Wear</title>
+  <link rel="icon" href="/static/img/icono.webp" type="image/webp">
+  <link rel="stylesheet" href="{{ frame.css }}">
+  <script type="module" src="{{ frame.js }}"></script>
+</head>
+<body class="panel" data-pagina="panel">
+  <a class="saltar" href="#contenido">Ir al contenido</a>
+  <header class="panel__menu">
+    <a class="marca" href="/">Tálamo</a>
+    <nav aria-label="Panel">
+      <a href="/admin"{% if frame.place == "hoy" %} aria-current="page"{% endif %}>Hoy</a>
+      <a href="/admin/pedidos"{% if frame.place == "pedidos" %} aria-current="page"{% endif %}>Pedidos</a>
+      <a href="/admin/buscar"{% if frame.place == "clientes" %} aria-current="page"{% endif %}>Clientes</a>
+      <a href="/admin/galeria"{% if frame.place == "galeria" %} aria-current="page"{% endif %}>Galería</a>
+      {% for resource in frame.tables %}<a href="/admin/tablas/{{ resource.table }}"{% if frame.place == resource.table %} aria-current="page"{% endif %}>{{ resource.title }}</a>{% endfor %}
+      <button type="button" data-salir>Cerrar sesión</button>
+    </nav>
+  </header>
+  <main id="contenido" tabindex="-1">{% block content %}{% endblock %}</main>
+</body>
+</html>

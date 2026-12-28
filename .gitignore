@@ -1,0 +1,9 @@
+/target
+/dist
+/vista
+/node_modules
+/data
+/uploads
+.env
+*.log
+.DS_Store

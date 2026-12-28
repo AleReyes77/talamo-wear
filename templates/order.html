@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="pedido" data-tinte="lino" data-tela="lino" data-pedido="{{ order.code }}"{% if waiting %} data-espera{% endif %}>
+  <header>
+    <h1 data-hila>{% if order.status == "cancelado" %}Pedido cancelado{% else if waiting %}Confirmando tu pago{% else if order.status == "pendiente" %}Tus prendas te esperan{% else if order.status == "entregado" %}Ya es tuyo{% else if order.status == "enviado" %}{% if order.address.is_empty() %}Listo para recoger{% else %}Va en camino{% endif %}{% else %}Está cosido a tu nombre{% endif %}</h1>
+    <p>{% if order.payment == "por_verificar" && order.status == "pendiente" %}Haz la transferencia antes de 48 horas y usa el código del pedido como referencia. En cuanto la veamos, te escribimos.{% else if order.payment == "devuelto" %}Devolvimos el pago completo. El banco puede tardar unos días en mostrarlo.{% else if order.payment == "por_devolver" %}Vamos a devolverte el pago y te escribiremos en cuanto salga.{% else if order.status == "cancelado" %}No se cobró nada y las prendas volvieron al perchero.{% else if waiting %}La pasarela ya nos avisó que pagaste. Esto suele tardar unos segundos.{% else if order.payment == "al_recibir" %}Lo pagas cuando lo tengas en las manos.{% else if order.can_be_paid() %}Falta el pago. <a class="hilo" href="/pagar/{{ order.code }}">Terminar de pagar</a>{% else %}Te escribiremos a {{ order.email }} con cada paso.{% endif %}</p>
+  </header>
+  {% if self.step() > 0 %}
+  <ol class="puntadas" data-puntadas="{{ self.step() }}">
+    <li{% if self.step() >= 1 %} data-hecho{% endif %}>Pedido</li><li{% if self.step() >= 2 %} data-hecho{% endif %}>Confirmado</li><li{% if self.step() >= 3 %} data-hecho{% endif %}>En el taller</li><li{% if self.step() >= 4 %} data-hecho{% endif %}>{% if order.address.is_empty() %}Listo para recoger{% else %}En camino{% endif %}</li><li{% if self.step() >= 5 %} data-hecho{% endif %}>Contigo</li>
+  </ol>{% endif %}
+  <div class="pedido__cuerpo">
+    <section class="recibo recibo--etiqueta">
+      <h2>Pedido {{ order.code }}</h2>
+      <ul class="lineas">{% for item in items %}<li class="linea"><img src="/static/img/{{ item.image }}-480.webp" alt="" width="72" height="90"><div><strong>{{ item.name }}</strong><span>{{ item.color }}, talla {{ item.size }}{% if !item.initials.is_empty() %}, bordado {{ item.initials }}{% endif %}</span></div><span>{% if item.quantity > 1 %}{{ item.quantity }} × {% endif %}{{ item.unit_cents|usd }}</span></li>{% endfor %}</ul>
+      <dl class="cuentas"><div><dt>Prendas</dt><dd>{{ order.subtotal_cents|usd }}</dd></div>{% if order.discount_cents > 0 %}<div><dt>Cupón {{ order.coupon }}</dt><dd>{{ order.discount_cents|usd }} menos</dd></div>{% endif %}<div><dt>{{ order.delivery }}</dt><dd>{% if order.shipping_cents == 0 %}Gratis{% else %}{{ order.shipping_cents|usd }}{% endif %}</dd></div><div class="cuentas__total"><dt>Total</dt><dd>{{ order.total_cents|usd }}</dd></div><div><dt>{{ order.method|forma }}</dt><dd>{{ order.payment|estado }}</dd></div></dl>
+    </section>
+    <section class="pedido__datos">
+      {% if !bank_details.is_empty() %}<h2>A dónde transferir</h2><ul class="banco">{% for line in bank_details %}<li>{{ line }}</li>{% endfor %}<li>Referencia: <strong>{{ order.code }}</strong></li><li>Monto exacto: <strong>{{ order.total_cents|usd }}</strong></li></ul>{% endif %}
+      <h2>{% if order.address.is_empty() %}Dónde recogerlo{% else %}A dónde va{% endif %}</h2>
+      <p>{% if order.address.is_empty() %}{{ address }}{% else %}{{ order.address }}, {{ order.city }}{% endif %}</p>
+      <p>Guarda esta página: es la única llave de tu pedido. <button type="button" class="hilo" data-copiar>Copiar enlace</button></p>
+      {% if order.can_be_cancelled() %}<form method="post" action="/pedido/{{ order.code }}/cancelar"><button class="boton boton--hilo" data-confirmar="¿Cancelar el pedido?{% if order.payment == "pagado" %} Te devolvemos el pago completo.{% endif %}">Cancelar pedido</button></form>{% endif %}
+      {% if reviewed %}<p role="status">Gracias. Leemos cada opinión antes de publicarla.</p>{% endif %}
+      {% if can_review %}<form class="opinar" method="post" action="/pedido/{{ order.code }}/opinion"><h2>¿Cómo se siente?</h2><fieldset class="tallas"><legend>Nota del 1 al 5</legend>{% for note in 1..=5 %}<label><input type="radio" name="rating" value="{{ note }}" required><span>{{ note }}</span></label>{% endfor %}</fieldset><label class="campo">Cuéntalo <textarea name="body" rows="4" minlength="10" maxlength="600" required></textarea></label><button class="boton">Enviar opinión</button></form>{% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

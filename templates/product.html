@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<article class="ficha-prenda ficha-prenda--{{ piece.product.shape }}" data-tinte="lino" data-tela="{{ piece.product.fabric }}">
+  <div class="ficha-prenda__fotos">
+    {% if piece.product.slug == "tobillo" %}<div class="ficha-prenda__tenis" data-tenis role="img" aria-label="{{ piece.product.alt }}, en tres dimensiones"></div>
+    {% else %}<div class="ficha-prenda__foto" data-teje data-lupa><img src="/static/img/{{ piece.product.image }}-960.webp" alt="{{ piece.product.alt }}" width="960" height="{% if piece.product.shape == "ancho" %}768{% else %}1200{% endif %}" fetchpriority="high"></div>
+    {% if piece.second %}<div class="ficha-prenda__foto" data-teje><img src="/static/img/{{ piece.product.image }}-2-960.webp" alt="{{ piece.product.alt }}, otra vista" width="960" height="{% if piece.product.shape == "ancho" %}768{% else %}1200{% endif %}" loading="lazy"></div>{% endif %}{% endif %}
+  </div>
+  <div class="ficha-prenda__texto">
+    <p class="migas"><a href="/coleccion">Colección</a> / <a href="/coleccion?categoria={{ piece.product.category }}">{{ piece.product.category }}</a></p>
+    <h1 data-hila>{{ piece.product.name }}</h1>
+    <p class="ficha-prenda__frase">{{ piece.product.tagline }}</p>
+    <p class="precio precio--grande">{% if piece.is_reduced() %}<s>{{ piece.product.price_cents|usd }}</s> {% endif %}<span data-precio>{{ piece.price_cents|usd }}</span>{% if piece.is_reduced() %} <em>{{ piece.season }}</em>{% endif %}</p>
+    <form class="elige" data-elige="{{ piece.product.slug }}">
+      {% if piece.colors().len() > 1 %}<fieldset class="colores"><legend>Color</legend>{% for color in piece.colors() %}<label><input type="radio" name="color" value="{{ color }}"{% if loop.first %} checked{% endif %}><span>{{ color }}</span></label>{% endfor %}</fieldset>{% endif %}
+      <fieldset class="tallas"><legend>Talla</legend>{% for variant in piece.variants %}<label data-color="{{ variant.color }}"><input type="radio" name="variant" value="{{ variant.id }}" data-stock="{{ variant.stock }}"{% if variant.stock == 0 %} disabled{% endif %}><span>{{ variant.size }}</span></label>{% endfor %}</fieldset>
+      <p class="queda" data-queda role="status"></p>
+      {% if piece.product.embroidery %}<label class="campo campo--iniciales">Bordar iniciales, {{ embroidery_cents|usd }} más <input name="initials" maxlength="5" autocomplete="off" placeholder="AR" aria-describedby="iniciales-ayuda"></label><p class="campo__ayuda" id="iniciales-ayuda">Hasta tres letras, en hilo dorado, por dentro del cuello o la pretina. Las prendas bordadas no se cambian.</p>{% endif %}
+      <button class="boton boton--ancho" data-iman{% if piece.left() == 0 %} disabled{% endif %}>{% if piece.left() == 0 %}Agotada por ahora{% else %}Agregar a la bolsa{% endif %}</button>
+    </form>
+    <p>{{ piece.product.description }}</p>
+    <dl class="datos"><div><dt>Hecho con</dt><dd>{{ piece.product.composition }}</dd></div><div><dt>Cómo cuidarlo</dt><dd>{{ piece.product.care }}</dd></div><div><dt>Cambios</dt><dd>Treinta días para cambiar la talla.</dd></div></dl>
+    <p><a class="hilo" href="/#cita">Pruébatela a solas en el taller</a></p>
+  </div>
+</article>
+<section class="cerca" data-tinte="nogal" data-tela="{{ piece.product.fabric }}">
+  <h2 data-hila>Va bien al lado</h2>
+  <div class="cerca__lista">{% for piece in near %}{% include "partials/prenda.html" %}{% endfor %}</div>
+</section>
+{% endblock %}

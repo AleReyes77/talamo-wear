@@ -1,0 +1,7 @@
+@font-face { font-family: Imbue; src: url("/static/fonts/imbue-latin.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+body { margin: 0; background: #10162a url("/static/telas/mezclilla-muestra.webp") center / 400px; background-blend-mode: multiply; color: #f1e9d8; font: 1.15rem/1.5 "Segoe UI", system-ui, sans-serif; }
+main { min-height: 100vh; box-sizing: border-box; padding: clamp(1.5rem, 6vw, 6rem); display: grid; align-content: space-between; gap: 2rem; }
+h1 { margin: 0; font: 500 clamp(4rem, 14vw, 15rem)/.86 Imbue, Didot, serif; letter-spacing: -.02em; max-width: 7em; }
+p { margin: 0; max-width: 34em; }
+a { color: #e8cd8b; text-underline-offset: .25em; }
+main > a { font: 500 2.2rem/1 Imbue, Didot, serif; text-decoration: none; }

@@ -1,0 +1,17 @@
+{% macro pedidos(rows) %}
+<div class="tabla"><table>
+  <thead><tr><th scope="col">Pedido</th><th scope="col">Quién</th><th scope="col">Prendas</th><th scope="col">Entrega</th><th scope="col">Total</th><th scope="col">Estado</th></tr></thead>
+  <tbody>
+    {% for row in rows %}{% let o = &row.order %}
+    <tr data-estado="{{ o.status }}">
+      <td><a href="/admin/pedidos/{{ o.code }}"><strong>{{ o.code }}</strong></a><br>{{ o.created_at|momento }}</td>
+      <td>{{ o.name }}<br>{{ o.phone }}</td>
+      <td>{% for item in row.items %}{{ item.quantity }} × {{ item.name }}, {{ item.size }}{% if !item.initials.is_empty() %}, bordar {{ item.initials }}{% endif %}<br>{% endfor %}</td>
+      <td>{{ o.delivery }}{% if !o.city.is_empty() %}<br>{{ o.city }}{% endif %}</td>
+      <td>{{ o.total_cents|usd }}<br>{{ o.method|forma }}</td>
+      <td>{{ o.status|estado }}<br>{{ o.payment|estado }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table></div>
+{% endmacro %}

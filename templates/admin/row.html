@@ -1,0 +1,24 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ resource.title }}{% endblock %}
+{% block content %}
+<header class="panel__cabeza"><h1>{% if id.is_some() %}Editar{% else %}Agregar{% endif %} {{ resource.singular }}</h1><a href="/admin/tablas/{{ resource.table }}">Volver a la lista</a></header>
+<form class="editar" method="post">
+  {% for field in resource.fields %}{% let value = self.value(field) %}{% let error = self.error(field) %}
+  <div class="editar__campo">
+    {% match field.kind %}
+    {% when Kind::Flag %}<label class="acepto"><input type="checkbox" name="{{ field.name }}" value="1"{% if value == "1" || value == "on" %} checked{% endif %}> <span>{{ field.label }}</span></label>
+    {% when Kind::Long %}<label>{{ field.label }} <textarea name="{{ field.name }}" rows="5" maxlength="1200">{{ value }}</textarea></label>
+    {% when Kind::Choice(options) %}<label>{{ field.label }} <select name="{{ field.name }}">{% for option in options.iter() %}<option{% if *option == value %} selected{% endif %}>{{ option }}</option>{% endfor %}</select></label>
+    {% when Kind::Product %}<label>{{ field.label }} <select name="{{ field.name }}">{% for (id, name) in products %}<option value="{{ id }}"{% if id.to_string() == value %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>
+    {% when _ %}<label>{{ field.label }} <input type="{{ Self::input(field) }}" name="{{ field.name }}" value="{{ value }}"{% if !field.optional %} required{% endif %}></label>
+    {% endmatch %}
+    {% if !field.hint.is_empty() %}<p class="campo__ayuda">{{ field.hint }}</p>{% endif %}
+    {% if !error.is_empty() %}<p class="campo__error" role="alert">{{ error }}</p>{% endif %}
+  </div>
+  {% endfor %}
+  <button class="boton">Guardar cambios</button>
+</form>
+{% if let Some(id) = id %}
+<form method="post" action="/admin/tablas/{{ resource.table }}/{{ id }}/borrar"><button class="boton boton--grave" data-confirmar="¿Borrar para siempre? Si solo quieres quitarlo del sitio, desmarca que se muestre.">Borrar {{ resource.singular }}</button></form>
+{% endif %}
+{% endblock %}

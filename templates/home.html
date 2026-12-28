@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block preload %}<link rel="preload" href="/static/video/portada.webp" as="image" media="(min-width: 701px)"><link rel="preload" href="/static/video/portada-movil.webp" as="image" media="(max-width: 700px)">{% endblock %}
+{% block content %}
+<section class="apertura" id="inicio" data-tinte="anil" data-tela="saten">
+  <div class="apertura__video" data-teje="apertura"><video muted loop playsinline preload="none" poster="/static/video/portada.webp" data-ancho="/static/video/portada.mp4" data-alto="/static/video/portada-movil.mp4" aria-label="Una mujer con abrigo negro camina al anochecer"></video></div>
+  <div class="apertura__sombra" aria-hidden="true"></div>
+  <div class="apertura__texto">
+    <h1 data-hila="manual">Ropa que se siente antes de verse</h1>
+    <div class="apertura__pie" data-entra>
+      <p>Camisas, tenis y abrigos hechos en Granada, Nicaragua. Cada prenda se llama como el lugar del cuerpo que toca primero.</p>
+      <p class="botones"><a class="boton" href="#coleccion" data-iman>Ver la colección</a> <a class="boton boton--hilo" href="#cita" data-iman>Reservar una prueba</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="tacto" id="tacto" data-tinte="lino" data-tela="lino">
+  <p class="tacto__frase" data-lee>Tu piel se entera primero. El roce de una tela pasa por el tálamo, en el centro del cerebro, y llega milésimas antes de que decidas si algo te gusta. Cosemos para ese instante.</p>
+  <h2 class="tacto__titulo" data-hila>¿Dónde quieres sentirlo?</h2>
+  <ul class="cuerpo" data-cuerpo>
+    {% for piece in pieces.iter().skip(1).take(8) %}
+    <li><a href="/prendas/{{ piece.product.slug }}" data-foto="/static/img/{{ piece.product.image }}-960.webp" data-forma="{{ piece.product.shape }}"><img src="/static/img/{{ piece.product.image }}-480.webp" alt="" width="96" height="{% if piece.product.shape == "ancho" %}77{% else %}120{% endif %}" loading="lazy" decoding="async"><strong>{{ piece.product.name }}</strong> <span>{{ piece.product.kind }}, {{ piece.price_cents|usd }}</span></a></li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section class="taller" id="taller" data-tinte="nogal" data-tela="lino" data-taller>
+  <div class="taller__escena" data-escena>
+    <h2 data-hila>De la mota a la manga</h2>
+    <div class="taller__marcos">
+      <figure data-paso><img src="/static/img/algodon-960.webp" alt="Rama de algodón abierta contra la luz" width="960" height="1433" loading="lazy" decoding="async"></figure>
+      <figure data-paso><img src="/static/img/anil-hilo-960.webp" alt="Madejas de hilo recién teñidas de añil" width="960" height="1280" loading="lazy" decoding="async"></figure>
+      <figure data-paso><video muted loop playsinline preload="none" poster="/static/video/taller.webp" data-ancho="/static/video/taller.mp4" aria-label="Manos que trabajan en el taller"></video></figure>
+      <figure data-paso><video muted loop playsinline preload="none" poster="/static/video/tijera.webp" data-ancho="/static/video/tijera.mp4" aria-label="Unas tijeras cortan la tela sobre la mesa"></video></figure>
+      <figure data-paso><video muted loop playsinline preload="none" poster="/static/video/costura.webp" data-ancho="/static/video/costura.mp4" aria-label="Una máquina cose despacio"></video></figure>
+    </div>
+    <ol class="taller__pasos">
+      <li data-texto><h3>Hilo</h3><p>Todo empieza en una mota. Torcemos el algodón a dos cabos: tarda el doble y no hace bolitas.</p></li>
+      <li data-texto><h3>Tinte</h3><p>Añil, nogal y cochinilla. Hace tres siglos Nicaragua le vendía añil al mundo; aquí el hilo sigue entrando a mano, seis veces.</p></li>
+      <li data-texto><h3>Telar</h3><p>Un metro de lino toma una mañana. El telar es de pedal y el ritmo lo pone quien teje.</p></li>
+      <li data-texto><h3>Corte</h3><p>Una sola persona corta cada prenda. Lo que sobra se vuelve bolsillo, nudo o parche.</p></li>
+      <li data-texto><h3>Costura</h3><p>Las costuras que tocan la piel van planas. Pásales el dedo: no deberías encontrarlas.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="coleccion" id="coleccion" data-tinte="lino" data-tela="lino" data-coleccion="10">
+  <header class="coleccion__cabeza">
+    <h2 data-hila>Lo que hay hoy en el perchero</h2>
+    {% if let Some(season) = season %}<p class="etiqueta" data-entra><strong>{{ season.name }}</strong> {{ season.note }} Hasta el {{ season.ends_on|dia }}.</p>{% endif %}
+    <div class="filtros" role="group" aria-label="Filtrar por tipo de prenda">
+      <button type="button" data-filtro="" aria-pressed="true">Todo</button>
+      {% for (key, title) in categories %}<button type="button" data-filtro="{{ key }}" aria-pressed="false">{{ title }}</button>{% endfor %}
+    </div>
+  </header>
+  <div class="perchero" data-perchero>{% for piece in pieces.iter().skip(1) %}{% include "partials/prenda.html" %}{% endfor %}</div>
+  <p class="coleccion__fin"><a class="boton boton--hilo" href="/coleccion" data-iman>Ver las {{ pieces.len() }} prendas</a></p>
+</section>
+
+{% for piece in pieces.iter().take(1) %}
+<section class="tobillo" id="tobillo" data-tinte="anilvivo" data-tela="mezclilla" data-tobillo>
+  <div class="tobillo__escena" data-escena>
+    <h2 class="tobillo__nombre" data-hila>{{ piece.product.name }}</h2>
+    <div class="tobillo__aro" data-tenis role="img" aria-label="{{ piece.product.alt }}, en tres dimensiones"><noscript><img src="/static/img/tobillo-recorte.webp" alt=""></noscript></div>
+    <form class="tobillo__compra" data-elige="{{ piece.product.slug }}">
+      <div class="tobillo__frase"><p>{{ piece.product.tagline }} {{ piece.product.description }}</p><p class="tobillo__pista">Arrástralo para darle la vuelta.</p></div>
+      <fieldset class="colores"><legend>Color</legend>{% for color in piece.colors() %}<label><input type="radio" name="color" value="{{ color }}"{% if loop.first %} checked{% endif %}><span>{{ color }}</span></label>{% endfor %}</fieldset>
+      <fieldset class="tallas"><legend>Talla</legend>{% for variant in piece.variants %}<label data-color="{{ variant.color }}"><input type="radio" name="variant" value="{{ variant.id }}" data-stock="{{ variant.stock }}"{% if variant.stock == 0 %} disabled{% endif %}><span>{{ variant.size }}</span></label>{% endfor %}</fieldset>
+      <p class="queda" data-queda role="status"></p>
+      <button class="boton" data-iman>Agregar a la bolsa, {{ piece.price_cents|usd }}</button>
+    </form>
+  </div>
+</section>
+{% endfor %}
+
+<section class="muestrario" id="telas" data-tinte="cochinilla" data-tela="terciopelo" data-muestrario>
+  <header><h2 data-hila>Toca antes de elegir</h2><p data-entra>Son telas reales, escaneadas hilo por hilo. Escoge una y toda la página se viste con ella.</p></header>
+  <div class="muestras" role="radiogroup" aria-label="Telas">
+    {% for (key, name, feel) in fabrics %}
+    <label class="muestra"><input type="radio" name="tela" value="{{ key }}"{% if *key == "terciopelo" %} checked{% endif %}><span class="muestra__tira"><img src="/static/telas/{{ key }}-muestra.webp" alt="" width="400" height="400" loading="lazy" decoding="async"></span><span class="muestra__nombre">{{ name }}</span><span class="muestra__tacto">{{ feel }}</span></label>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="servicios" id="servicios" data-tinte="nogal" data-tela="espiga">
+  <h2 data-hila>Lo que hacemos con las manos</h2>
+  <div class="paneles" data-paneles>
+    {% for service in services %}
+    <article class="panel-servicio"{% if loop.first %} data-abierto{% endif %}>
+      <div class="panel-servicio__foto" data-teje><img src="/static/img/{{ service.image }}-960.webp" alt="" loading="lazy" decoding="async"></div>
+      <h3><button type="button" aria-expanded="{% if loop.first %}true{% else %}false{% endif %}">{{ service.name }}</button></h3>
+      <div class="panel-servicio__texto"><p class="panel-servicio__resumen">{{ service.summary }}</p><p>{{ service.description }}</p><p>{{ service.minutes }} minutos, {% if service.price_cents == 0 %}sin costo{% else %}{{ service.price_cents|usd }}{% endif %}, {{ service.weekdays|dias }}.</p><p><a class="boton boton--hilo" href="#cita" data-servicio="{{ service.slug }}">Reservar</a></p></div>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="puestas" id="puestas" data-tinte="anil" data-tela="saten" data-puestas>
+  <div class="puestas__escena" data-escena>
+  <h2 data-hila>Puestas</h2>
+  <div class="puestas__pista" data-pista tabindex="0" role="region" aria-label="Galería: fotos y videos de la colección puesta">
+    <ul>
+      {% for item in gallery %}
+      <li>{% if item.kind == "video" %}<div class="puesta" data-razon="{{ item.width }}/{{ item.height }}"><video muted loop playsinline preload="none"{% if item.uploaded %} data-ancho="/subidas/{{ item.file }}"{% else %} poster="/static/video/{{ item.file }}.webp" data-ancho="/static/video/{{ item.file }}.mp4"{% endif %} aria-label="{{ item.alt }}"></video></div>
+      {% else %}<button type="button" class="puesta" data-amplia data-razon="{{ item.width }}/{{ item.height }}">{% if item.uploaded %}<img src="/subidas/{{ item.file }}" alt="{{ item.alt }}" width="{{ item.width }}" height="{{ item.height }}" loading="lazy" decoding="async">{% else %}<img src="/static/img/{{ item.file }}-960.webp" data-grande="/static/img/{{ item.file }}-1600.webp" alt="{{ item.alt }}" width="{{ item.width }}" height="{{ item.height }}" loading="lazy" decoding="async">{% endif %}</button>{% endif %}</li>
+      {% endfor %}
+    </ul>
+  </div>
+  </div>
+</section>
+
+<section class="cita" id="cita" data-tinte="lino" data-tela="lino">
+  <header><h2 data-hila>El taller, para ti</h2><p data-entra>Elige qué necesitas y cuándo. Solo hay dos probadores, así que las horas que ves son las que de verdad quedan.</p></header>
+  {% include "partials/cita.html" %}
+</section>
+
+<section class="lugar" id="mapa" data-tinte="anil" data-tela="mezclilla">
+  <div class="lugar__texto"><h2 data-hila>Pasa y toca</h2><p>{{ address }}. A cinco minutos a pie del parque central, en una casa de puerta azul.</p><p>{{ shell.today }}.</p><p><a class="boton boton--hilo" href="https://www.openstreetmap.org/directions?to=11.9299%2C-85.9508" rel="noopener" target="_blank">Cómo llegar</a></p></div>
+  <div class="lugar__mapa" data-mapa data-lat="11.9299" data-lon="-85.9508" role="region" aria-label="Mapa: Tálamo Wear en Granada"></div>
+</section>
+
+<section class="voces" id="opiniones" data-tinte="nogal" data-tela="espiga">
+  <h2 data-hila>Quien ya las lleva</h2>
+  {% if let Some((average, count)) = rating %}<p class="voces__nota">{{ "{:.1}"|format(average) }} de 5 en {{ count }} {% if *count == 1 %}opinión{% else %}opiniones{% endif %} de clientes.</p>{% endif %}
+  <ul class="voces__lista">{% for review in reviews %}<li><blockquote><p data-lee>{{ review.body }}</p></blockquote><p class="voces__quien">{{ review.name }}{% if !review.piece.is_empty() %}, sobre {{ review.piece }}{% endif %}. <span>{{ review.rating }} de 5{% if review.sample %}, texto de muestra{% endif %}</span></p></li>{% endfor %}</ul>
+</section>
+
+<section class="dudas" id="preguntas" data-tinte="lino" data-tela="lino">
+  <h2 data-hila>Antes de comprar</h2>
+  <div class="dudas__lista">{% for (question, answer) in faq %}<details><summary>{{ question }}</summary><p>{{ answer }}</p></details>{% endfor %}
+  {% for offer in offers %}<p class="etiqueta">Cupón <strong>{{ offer.code }}</strong> {{ offer.description }} Vale hasta el {{ offer.ends_on|dia }}.</p>{% endfor %}</div>
+</section>
+{% endblock %}
