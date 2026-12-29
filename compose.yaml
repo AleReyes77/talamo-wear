@@ -37,6 +37,7 @@ services:
   redis:
     image: redis:8-alpine
     restart: unless-stopped
+    security_opt: [no-new-privileges:true]
     # Solo guarda caché: nada que perder si se reinicia.
     command: redis-server --save "" --appendonly no --maxmemory 64mb --maxmemory-policy allkeys-lru
     healthcheck:
@@ -47,6 +48,7 @@ services:
   nginx:
     image: nginx:1-alpine
     restart: unless-stopped
+    security_opt: [no-new-privileges:true]
     ports:
       - "${HTTP_PORT:-80}:80"
     volumes:
