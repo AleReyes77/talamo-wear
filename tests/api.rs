@@ -251,6 +251,7 @@ async fn every_page_is_protected_by_headers() {
     assert!(policy.contains("script-src 'self';"), "{policy}");
     assert!(!policy.contains("stripe"), "Stripe solo entra en la página de pago");
     assert_eq!(response.headers()["x-frame-options"], "DENY");
+    assert_eq!(response.headers()["cross-origin-resource-policy"], "same-origin");
     let request = Request::post("/api/pedidos")
         .header("sec-fetch-site", "cross-site")
         .header("x-forwarded-for", address())
